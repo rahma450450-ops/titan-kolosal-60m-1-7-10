@@ -13,6 +13,7 @@ jobs:
 
       - name: Setup Python & Assets Generator
         run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           pip install --quiet pillow numpy
           python3 - << 'PYEOF'
           import os, wave, subprocess, numpy as np
