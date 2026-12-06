@@ -7,11 +7,14 @@ import net.minecraftforge.common.config.Configuration;
 public class NuklirConfig {
     /** Kecepatan gelombang api dalam km/jam (permintaan user: 8). */
     public static double waveSpeedKmh = 8.0D;
-    public static int destroyRadius = 70;
-    public static int fireballRadius = 22;
-    public static int craterRadius = 26;
-    public static int craterDepth = 16;
-    public static double fireballSpeed = 2.5D;
+    /** Radius kehancuran (blok = meter). Permintaan user: 3 km. */
+    public static int destroyRadius = 3000;
+    public static final int MAX_RADIUS = 4000;
+    /** Bola api dan kawah ikut skala radius, jadi /nuklir 70 maupun 3000 tetap proporsional. */
+    public static double fireballFraction = 0.12D;
+    public static double craterFraction = 0.06D;
+    public static int craterDepth = 28;
+    public static double fireballSpeed = 8.0D;
     public static double empRadiusMultiplier = 2.5D;
     public static double empSpeedMultiplier = 8.0D;
     public static double thermalMultiplier = 1.6D;
@@ -28,6 +31,18 @@ public class NuklirConfig {
     public static float cloudDensity = 1.0F;
     public static boolean cameraShake = true;
     public static String[] empExtraBlocks = new String[0];
+
+    public static int fireballRadius(int destroyR) {
+        return Math.max(4, Math.min(destroyR, (int) Math.round(Math.max(10.0D, destroyR * fireballFraction))));
+    }
+
+    public static int craterRadius(int destroyR) {
+        return Math.min(destroyR, (int) Math.round(destroyR * craterFraction));
+    }
+
+    public static int clampRadius(int r) {
+        return Math.max(8, Math.min(MAX_RADIUS, r));
+    }
 
     /** Waktu ledak (tick) untuk pilihan ke-i. */
     public static int fuseTicks(int index) {
@@ -59,14 +74,24 @@ public class NuklirConfig {
         c.load();
 
         String b = "ledakan";
+        // kunci lama (versi radius 70) dibuang supaya nilai baru 3 km berlaku di config yang sudah ada
+        for (String old : new String[] { "destroyRadius", "fireballRadius", "fireballSpeed", "craterRadius", "craterDepth" }) {
+            c.getCategory(b).remove(old);
+        }
         waveSpeedKmh = c.get(b, "waveSpeedKmh", 8.0D,
-                "Kecepatan gelombang api dalam km/jam. 8 = 0,111 blok/tick (radius 70 butuh ~31 detik).",
+                "Kecepatan gelombang api dalam km/jam. 8 = 0,111 blok/tick (3 km butuh ~22 menit).",
                 0.1D, 5000.0D).getDouble(8.0D);
-        destroyRadius = c.get(b, "destroyRadius", 70, "Radius kehancuran gelombang api (blok).", 8, 192).getInt(70);
-        fireballRadius = c.get(b, "fireballRadius", 22, "Radius bola api, semuanya menguap di sini.", 2, 120).getInt(22);
-        fireballSpeed = c.get(b, "fireballSpeed", 2.5D, "Kecepatan mekar bola api (blok/tick).", 0.05D, 32.0D).getDouble(2.5D);
-        craterRadius = c.get(b, "craterRadius", 26, "Radius kawah (0 = tanpa kawah).", 0, 192).getInt(26);
-        craterDepth = c.get(b, "craterDepth", 16, "Kedalaman kawah di titik nol.", 0, 64).getInt(16);
+        destroyRadius = c.get(b, "radiusKehancuranBlok", 3000,
+                "Radius kehancuran gelombang api, dalam blok (1 blok = 1 meter). 3000 = 3 km.",
+                8, MAX_RADIUS).getInt(3000);
+        fireballFraction = c.get(b, "bolaApiPersenRadius", 0.12D,
+                "Radius bola api = radius kehancuran x nilai ini (3000 -> 360 blok). Semua menguap di sini.",
+                0.02D, 0.6D).getDouble(0.12D);
+        fireballSpeed = c.get(b, "bolaApiKecepatan", 8.0D, "Kecepatan mekar bola api (blok/tick).", 0.5D, 64.0D).getDouble(8.0D);
+        craterFraction = c.get(b, "kawahPersenRadius", 0.06D,
+                "Radius kawah = radius kehancuran x nilai ini (3000 -> 180 blok). 0 = tanpa kawah.",
+                0.0D, 0.5D).getDouble(0.06D);
+        craterDepth = c.get(b, "kawahKedalamanBlok", 28, "Kedalaman kawah di titik nol.", 0, 64).getInt(28);
         blastDamage = (float) c.get(b, "blastDamage", 200.0D, "Damage gelombang di pusat ledakan.").getDouble(200.0D);
         fireChance = c.get(b, "fireChance", 0.06D, "Peluang api tersisa per kolom yang dilewati.", 0.0D, 1.0D).getDouble(0.06D);
         destroyBlocks = c.get(b, "destroyBlocks", true, "Hancurkan blok. Ikut gamerule mobGriefing.").getBoolean(true);

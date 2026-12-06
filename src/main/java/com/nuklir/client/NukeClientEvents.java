@@ -4,7 +4,7 @@ import org.lwjgl.opengl.GL11;
 
 import com.nuklir.NuklirConfig;
 import com.nuklir.client.fx.NukeFX;
-import com.nuklir.entity.EntityNukeBlast;
+import com.nuklir.client.render.NukeRender;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
@@ -24,16 +24,17 @@ public class NukeClientEvents {
     private static float flashDecay = 0.02F;
 
     /** Kilatan putih saat ledakan, makin lemah kalau jauh atau terhalang. */
-    public static void triggerFlash(EntityNukeBlast e) {
+    public static void triggerFlash(ClientNuke e) {
         if (!NuklirConfig.screenFlash) return;
         EntityClientPlayerMP p = Minecraft.getMinecraft().thePlayer;
         if (p == null) return;
-        double range = e.getDestroyRadius() * 6.0D;
-        double d = p.getDistanceToEntity(e);
+        double range = Math.max(600.0D, e.destroyR * 6.0D);
+        double d = p.getDistance(e.x, e.y, e.z);
         if (d > range) return;
         float f = (float) (1.0D - d / range);
-        Vec3 from = Vec3.createVectorHelper(e.posX, e.posY + 2.0D, e.posZ);
-        Vec3 to = Vec3.createVectorHelper(p.posX, p.posY + p.getEyeHeight(), p.posZ);
+        // raytrace dari sisi pemain (chunk-nya pasti dimuat; vanilla berhenti setelah 200 blok)
+        Vec3 from = Vec3.createVectorHelper(p.posX, p.posY + p.getEyeHeight(), p.posZ);
+        Vec3 to = Vec3.createVectorHelper(e.x, e.y + e.fireR * 0.5D, e.z);
         if (p.worldObj.rayTraceBlocks(from, to) != null) f *= 0.25F;
         flash = Math.max(flash, Math.min(1.0F, f * 1.6F));
         flashDecay = 0.012F + 0.02F * (1.0F - f);
@@ -42,6 +43,7 @@ public class NukeClientEvents {
     @SubscribeEvent
     public void onClientTick(TickEvent.ClientTickEvent e) {
         if (e.phase != TickEvent.Phase.END) return;
+        NukeClientState.tick();
         NukeFX.tick();
         if (Minecraft.getMinecraft().theWorld == null) {
             flash = 0.0F;
@@ -54,6 +56,7 @@ public class NukeClientEvents {
 
     @SubscribeEvent
     public void onRenderWorldLast(RenderWorldLastEvent e) {
+        NukeRender.renderAll(e.partialTicks);
         NukeFX.render(e.partialTicks);
     }
 

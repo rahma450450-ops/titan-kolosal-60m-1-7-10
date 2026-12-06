@@ -7,6 +7,7 @@ import org.lwjgl.opengl.GL11;
 
 import com.nuklir.NuklirConfig;
 import com.nuklir.NuklirMod;
+import com.nuklir.client.FarClip;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -15,6 +16,7 @@ import net.minecraft.client.renderer.ActiveRenderInfo;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.Vec3;
 
 /**
  * Mesin partikel untuk awan jamur dan gelombang api.
@@ -26,9 +28,13 @@ import net.minecraft.util.ResourceLocation;
 @SideOnly(Side.CLIENT)
 public class NukeFX {
     private static final ResourceLocation TEX = new ResourceLocation(NuklirMod.MODID, "textures/fx/puff.png");
-    private static final int MAX = 4200;
-    private static final ArrayList<Puff> PUFFS = new ArrayList<Puff>(512);
+    /** Dua kolam terpisah: awan jamur raksasa tidak boleh menghabiskan jatah dinding api di dekat pemain. */
+    private static final int MAX_CLOUD = 3800, MAX_GROUND = 2800;
+    private static final ArrayList<Puff> PUFFS = new ArrayList<Puff>(1024);
     public static final Random RAND = new Random();
+    private static int cloudCount, groundCount;
+    /** Partikel berikutnya masuk kolam tanah (api, debu, asap gelombang) atau kolam awan. */
+    public static boolean groundPool = false;
 
     private static class Puff {
         double x, y, z, px, py, pz, mx, my, mz;
@@ -37,7 +43,7 @@ public class NukeFX {
         float drag, lift, spinIn;
         double cx, cz;
         int age, life, variant;
-        boolean glow;
+        boolean glow, ground;
     }
 
     public static float amount() {
@@ -54,14 +60,17 @@ public class NukeFX {
     }
 
     public static boolean full() {
-        return PUFFS.size() >= MAX;
+        return groundPool ? groundCount >= MAX_GROUND : cloudCount >= MAX_CLOUD;
     }
 
     public static void spawn(double x, double y, double z, double mx, double my, double mz,
             float size0, float size1, int life, float r0, float g0, float b0, float r1, float g1, float b1,
             float alpha, float drag, float lift, boolean glow) {
-        if (PUFFS.size() >= MAX) return;
+        if (full()) return;
         Puff p = new Puff();
+        p.ground = groundPool;
+        if (p.ground) groundCount++;
+        else cloudCount++;
         p.x = p.px = x;
         p.y = p.py = y;
         p.z = p.pz = z;
@@ -101,13 +110,14 @@ public class NukeFX {
 
     public static void clear() {
         PUFFS.clear();
+        cloudCount = groundCount = 0;
     }
 
     public static void tick() {
         if (PUFFS.isEmpty()) return;
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.theWorld == null) {
-            PUFFS.clear();
+            clear();
             return;
         }
         if (mc.isGamePaused()) return;
@@ -118,7 +128,11 @@ public class NukeFX {
             p.py = p.y;
             p.pz = p.z;
             p.age++;
-            if (p.age >= p.life) continue;
+            if (p.age >= p.life) {
+                if (p.ground) groundCount--;
+                else cloudCount--;
+                continue;
+            }
             if (p.spinIn != 0.0F) {
                 double dx = p.cx - p.x, dz = p.cz - p.z;
                 double d = Math.sqrt(dx * dx + dz * dz);
@@ -155,7 +169,10 @@ public class NukeFX {
         float ryz = ActiveRenderInfo.rotationYZ, rxy = ActiveRenderInfo.rotationXY;
         float rxz = ActiveRenderInfo.rotationXZ;
         float light = 0.32F + 0.68F * mc.theWorld.getSunBrightness(pt);
+        Vec3 sky = mc.theWorld.getSkyColor(view, pt);
+        float skyR = (float) sky.xCoord, skyG = (float) sky.yCoord, skyB = (float) sky.zCoord;
 
+        FarClip.begin(20000.0D);
         GL11.glPushMatrix();
         mc.entityRenderer.disableLightmap(pt);
         GL11.glDisable(GL11.GL_LIGHTING);
@@ -189,7 +206,18 @@ public class NukeFX {
                 double x = p.px + (p.x - p.px) * pt - cx;
                 double y = p.py + (p.y - p.py) * pt - cy;
                 double z = p.pz + (p.z - p.pz) * pt - cz;
-                t.setColorRGBA_F(cr * l, cg * l, cb * l, alpha);
+                float rr = cr * l, gg = cg * l, bb = cb * l;
+                if (!p.glow) {
+                    // udara tebal di kejauhan: awan yang berkilometer jauhnya agak memudar ke warna langit
+                    double dist = Math.sqrt(x * x + y * y + z * z);
+                    float haze = (float) Math.min(0.55D, dist / 9000.0D);
+                    if (haze > 0.01F) {
+                        rr += (skyR - rr) * haze;
+                        gg += (skyG - gg) * haze;
+                        bb += (skyB - bb) * haze;
+                    }
+                }
+                t.setColorRGBA_F(rr, gg, bb, alpha);
                 float u0 = (p.variant & 1) * 0.5F, v0 = (p.variant >> 1) * 0.5F;
                 float u1 = u0 + 0.5F, v1 = v0 + 0.5F;
                 t.addVertexWithUV(x - rx * s - ryz * s, y - rxz * s, z - rz * s - rxy * s, u1, v1);
@@ -208,5 +236,6 @@ public class NukeFX {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         mc.entityRenderer.enableLightmap(pt);
         GL11.glPopMatrix();
+        FarClip.end();
     }
 }

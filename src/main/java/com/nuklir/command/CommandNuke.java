@@ -45,17 +45,17 @@ public class CommandNuke extends CommandBase {
 
         int radius = NuklirConfig.destroyRadius;
         if (args.length > 0) {
-            radius = Math.max(8, Math.min(192, parseInt(s, args[0])));
+            radius = NuklirConfig.clampRadius(parseInt(s, args[0]));
         }
         if (args.length > 1) throw new WrongUsageException(getCommandUsage(s));
         w.spawnEntityInWorld(new EntityNukeBlast(w, x, y, z, radius));
-        s.addChatMessage(new ChatComponentText("Ledakan nuklir radius " + radius
-                + ", gelombang " + NuklirConfig.waveSpeedKmh + " km/jam."));
+        s.addChatMessage(new ChatComponentText("Ledakan nuklir radius " + radius + " blok ("
+                + String.format("%.1f", radius / 1000.0D) + " km), gelombang api " + NuklirConfig.waveSpeedKmh + " km/jam."));
     }
 
     @Override
     @SuppressWarnings("rawtypes")
     public List addTabCompletionOptions(ICommandSender s, String[] args) {
-        return args.length == 1 ? getListOfStringsMatchingLastWord(args, "bom", "40", "70", "120") : null;
+        return args.length == 1 ? getListOfStringsMatchingLastWord(args, "bom", "70", "500", "1000", "3000") : null;
     }
 }
