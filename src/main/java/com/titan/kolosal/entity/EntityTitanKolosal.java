@@ -117,25 +117,25 @@ public class EntityTitanKolosal extends EntityCreature implements IBossDisplayDa
 
     // ------------------------------------------------------------------ state
 
-    private boolean getFlag(int f) {
+    private boolean getTitanFlag(int f) {
         return (this.dataWatcher.getWatchableObjectByte(DW_FLAGS) & f) != 0;
     }
 
-    private void setFlag(int f, boolean on) {
+    private void setTitanFlag(int f, boolean on) {
         byte b = this.dataWatcher.getWatchableObjectByte(DW_FLAGS);
         this.dataWatcher.updateObject(DW_FLAGS, Byte.valueOf((byte) (on ? (b | f) : (b & ~f))));
     }
 
     public boolean isSteaming() {
-        return getFlag(FLAG_STEAM);
+        return getTitanFlag(FLAG_STEAM);
     }
 
     public boolean isShifter() {
-        return getFlag(FLAG_SHIFTER);
+        return getTitanFlag(FLAG_SHIFTER);
     }
 
     public void setShifter(boolean shifter) {
-        setFlag(FLAG_SHIFTER, shifter);
+        setTitanFlag(FLAG_SHIFTER, shifter);
         if (shifter) {
             this.getEntityAttribute(SharedMonsterAttributes.maxHealth).setBaseValue(TitanConfig.shifterHealth);
             this.getEntityAttribute(SharedMonsterAttributes.movementSpeed).setBaseValue(TitanConfig.shifterSpeed);
@@ -357,7 +357,7 @@ public class EntityTitanKolosal extends EntityCreature implements IBossDisplayDa
             this.steamTicks--;
             if (this.steamTicks % 10 == 0) applySteamWave();
             if (this.steamTicks == 0) {
-                setFlag(FLAG_STEAM, false);
+                setTitanFlag(FLAG_STEAM, false);
                 this.steamCooldown = isShifter() ? 160 : 320;
             }
         } else if (this.steamCooldown > 0) {
@@ -665,7 +665,7 @@ public class EntityTitanKolosal extends EntityCreature implements IBossDisplayDa
 
     private void startSteam() {
         this.steamTicks = 80;
-        setFlag(FLAG_STEAM, true);
+        setTitanFlag(FLAG_STEAM, true);
         this.worldObj.setEntityState(this, EV_STEAM);
         this.worldObj.playSoundAtEntity(this, "random.fizz", 10.0F, 0.35F);
         this.worldObj.playSoundAtEntity(this, "mob.enderdragon.growl", 8.0F, 0.5F);
@@ -809,7 +809,7 @@ public class EntityTitanKolosal extends EntityCreature implements IBossDisplayDa
         this.deathTime++;
         if (!this.worldObj.isRemote) {
             if (this.deathTime == 1 && this.riddenByEntity != null) this.riddenByEntity.mountEntity(null);
-            if (this.deathTime == 2) setFlag(FLAG_STEAM, true);
+            if (this.deathTime == 2) setTitanFlag(FLAG_STEAM, true);
             if (this.deathTime == FALL_TIME) {
                 this.worldObj.playSoundEffect(this.posX, this.posY, this.posZ, "random.explode", 10.0F, 0.4F);
             }
@@ -897,7 +897,7 @@ public class EntityTitanKolosal extends EntityCreature implements IBossDisplayDa
     @Override
     public void readEntityFromNBT(NBTTagCompound tag) {
         super.readEntityFromNBT(tag);
-        setFlag(FLAG_SHIFTER, tag.getBoolean("Shifter"));
+        setTitanFlag(FLAG_SHIFTER, tag.getBoolean("Shifter"));
         // titan yang dimuat dari save tidak meledak lagi
         this.transformTicks = TRANSFORM_TIME;
         this.dataWatcher.updateObject(DW_GROWTH, Integer.valueOf(TRANSFORM_TIME));
