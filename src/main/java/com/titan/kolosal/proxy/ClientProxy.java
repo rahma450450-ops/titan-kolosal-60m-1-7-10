@@ -336,9 +336,9 @@ public class ClientProxy extends CommonProxy {
         }
     }
 
-    @Override
     private static boolean rodReisLeft;
 
+    @Override
     public void onRodReisEvent(EntityTitanRodReis t, byte id) {
         Random r = rand();
         if (id == EntityTitanRodReis.EV_SLAM) {
