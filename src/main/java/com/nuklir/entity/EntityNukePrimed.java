@@ -29,7 +29,7 @@ public class EntityNukePrimed extends Entity {
 
     @Override
     protected void entityInit() {
-        this.dataWatcher.addObject(DW_FUSE, Integer.valueOf(NuklirConfig.fuseTicks));
+        this.dataWatcher.addObject(DW_FUSE, Integer.valueOf(NuklirConfig.defaultFuseTicks()));
     }
 
     public int getFuse() {
@@ -73,7 +73,7 @@ public class EntityNukePrimed extends Entity {
             return;
         }
         // bunyi makin cepat menjelang meledak
-        int beat = fuse < 40 ? 4 : (fuse < 100 ? 10 : 20);
+        int beat = fuse < 40 ? 4 : (fuse < 100 ? 10 : (fuse < 400 ? 20 : 40));
         if (fuse % beat == 0 && fuse > 0) {
             this.worldObj.playSoundAtEntity(this, "random.click", 2.0F, fuse < 40 ? 1.8F : 1.2F);
         }

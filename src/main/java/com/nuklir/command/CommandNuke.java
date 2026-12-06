@@ -37,7 +37,7 @@ public class CommandNuke extends CommandBase {
         double x = c.posX + 0.5D, y = c.posY, z = c.posZ + 0.5D;
 
         if (args.length > 0 && ("bom".equalsIgnoreCase(args[0]) || "bomb".equalsIgnoreCase(args[0]))) {
-            int fuse = args.length > 1 ? Math.max(1, Math.min(600, parseInt(s, args[1]))) * 20 : NuklirConfig.fuseTicks;
+            int fuse = args.length > 1 ? Math.max(1, Math.min(600, parseInt(s, args[1]))) * 20 : NuklirConfig.defaultFuseTicks();
             w.spawnEntityInWorld(new EntityNukePrimed(w, x, y, z, fuse));
             s.addChatMessage(new ChatComponentText("Bom nuklir dinyalakan: " + (fuse / 20) + " detik."));
             return;

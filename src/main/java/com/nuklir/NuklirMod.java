@@ -55,7 +55,7 @@ public class NuklirMod {
         NuklirConfig.load(e.getSuggestedConfigurationFile());
 
         blockNuke = new BlockNukeBomb().setBlockName("nukeBomb").setCreativeTab(TAB);
-        GameRegistry.registerBlock(blockNuke, "nuke_bomb");
+        GameRegistry.registerBlock(blockNuke, com.nuklir.item.ItemBlockNuke.class, "nuke_bomb");
         GameRegistry.registerTileEntity(com.nuklir.block.TileEntityNukeBomb.class, MODID + "_bomb");
 
         itemDetonator = new ItemDetonator().setUnlocalizedName("detonator")

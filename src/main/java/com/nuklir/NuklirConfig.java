@@ -17,7 +17,7 @@ public class NuklirConfig {
     public static double thermalMultiplier = 1.6D;
     public static double radiationMultiplier = 1.15D;
     public static int falloutSeconds = 300;
-    public static int fuseTicks = 100;
+    public static int[] fuseOptions = new int[] { 10, 30, 60, 180 };
     public static float blastDamage = 200.0F;
     public static double fireChance = 0.06D;
     public static boolean destroyBlocks = true;
@@ -25,7 +25,29 @@ public class NuklirConfig {
     public static boolean screenFlash = true;
     public static int maxBlockOpsPerTick = 6000;
     public static float particleAmount = 1.0F;
+    public static float cloudDensity = 1.0F;
+    public static boolean cameraShake = true;
     public static String[] empExtraBlocks = new String[0];
+
+    /** Waktu ledak (tick) untuk pilihan ke-i. */
+    public static int fuseTicks(int index) {
+        int[] o = fuseOptions;
+        if (o == null || o.length == 0) return 200;
+        int i = ((index % o.length) + o.length) % o.length;
+        return Math.max(20, Math.min(72000, o[i] * 20));
+    }
+
+    public static int fuseCount() {
+        return fuseOptions == null || fuseOptions.length == 0 ? 1 : fuseOptions.length;
+    }
+
+    public static int fuseSeconds(int index) {
+        return fuseTicks(index) / 20;
+    }
+
+    public static int defaultFuseTicks() {
+        return fuseTicks(0);
+    }
 
     /** Konversi km/jam → blok per tick: (km/jam ÷ 3,6) m/detik ÷ 20 tick. */
     public static double waveBlocksPerTick() {
@@ -48,7 +70,9 @@ public class NuklirConfig {
         blastDamage = (float) c.get(b, "blastDamage", 200.0D, "Damage gelombang di pusat ledakan.").getDouble(200.0D);
         fireChance = c.get(b, "fireChance", 0.06D, "Peluang api tersisa per kolom yang dilewati.", 0.0D, 1.0D).getDouble(0.06D);
         destroyBlocks = c.get(b, "destroyBlocks", true, "Hancurkan blok. Ikut gamerule mobGriefing.").getBoolean(true);
-        fuseTicks = c.get(b, "fuseTicks", 100, "Lama sumbu bom setelah dinyalakan (tick, 20 = 1 detik).", 1, 2400).getInt(100);
+        fuseOptions = c.get(b, "fuseOptionsSeconds", new int[] { 10, 30, 60, 180 },
+                "Pilihan waktu ledak dalam detik. Klik kanan bom dengan tangan kosong untuk ganti.").getIntList();
+        if (fuseOptions == null || fuseOptions.length == 0) fuseOptions = new int[] { 10, 30, 60, 180 };
 
         String e = "emp";
         emp = c.get(e, "enabled", true, "Gelombang kejut mematikan elektronik (redstone & mesin).").getBoolean(true);
@@ -72,6 +96,10 @@ public class NuklirConfig {
         particleAmount = (float) c.get(p, "particleAmount", 1.0D,
                 "Pengali partikel (0 = mati, 0.5 = hemat, 1 = normal, 2 = banyak).", 0.0D, 2.0D).getDouble(1.0D);
         screenFlash = c.get(p, "screenFlash", true, "Kilatan putih di layar saat meledak.").getBoolean(true);
+        cameraShake = c.get(p, "cameraShake", true, "Getaran kamera saat ledakan dan saat gelombang api lewat.").getBoolean(true);
+        cloudDensity = (float) c.get(p, "cloudDensity", 1.0D,
+                "Ketebalan awan jamur dan gelombang api. 1 = tebal (bawaan), 1.5 = sangat tebal, 0.5 = tipis.",
+                0.1D, 2.5D).getDouble(1.0D);
 
         if (c.hasChanged()) c.save();
     }

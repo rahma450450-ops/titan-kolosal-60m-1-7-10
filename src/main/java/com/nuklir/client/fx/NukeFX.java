@@ -26,7 +26,7 @@ import net.minecraft.util.ResourceLocation;
 @SideOnly(Side.CLIENT)
 public class NukeFX {
     private static final ResourceLocation TEX = new ResourceLocation(NuklirMod.MODID, "textures/fx/puff.png");
-    private static final int MAX = 2200;
+    private static final int MAX = 4200;
     private static final ArrayList<Puff> PUFFS = new ArrayList<Puff>(512);
     public static final Random RAND = new Random();
 
@@ -47,7 +47,7 @@ public class NukeFX {
     }
 
     public static int count(float base) {
-        float n = base * amount();
+        float n = base * amount() * NuklirConfig.cloudDensity;
         int i = (int) n;
         if (RAND.nextFloat() < n - i) i++;
         return i;

@@ -7,10 +7,11 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.block.Block;
 import net.minecraft.client.renderer.texture.IIconRegister;
-import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.IIcon;
 import net.minecraft.world.Explosion;
@@ -52,9 +53,10 @@ public class BlockNukeBomb extends Block {
         return side == 1 ? this.iconTop : (side == 0 ? this.iconBottom : this.blockIcon);
     }
 
-    /** Nyalakan: ganti blok dengan entity hitung mundur. */
-    public static void prime(World world, int x, int y, int z, int fuse, EntityLivingBase igniter) {
+    /** Nyalakan: ganti blok dengan entity hitung mundur, pakai waktu yang diatur di blok itu. */
+    public static void prime(World world, int x, int y, int z) {
         if (world.isRemote) return;
+        int fuse = com.nuklir.NuklirConfig.fuseTicks(world.getBlockMetadata(x, y, z));
         world.setBlockToAir(x, y, z);
         EntityNukePrimed e = new EntityNukePrimed(world, x + 0.5D, y, z + 0.5D, fuse);
         world.spawnEntityInWorld(e);
@@ -64,28 +66,38 @@ public class BlockNukeBomb extends Block {
     @Override
     public void onBlockAdded(World world, int x, int y, int z) {
         super.onBlockAdded(world, x, y, z);
-        if (world.isBlockIndirectlyGettingPowered(x, y, z)) {
-            prime(world, x, y, z, com.nuklir.NuklirConfig.fuseTicks, null);
-        }
+        if (world.isBlockIndirectlyGettingPowered(x, y, z)) prime(world, x, y, z);
     }
 
     @Override
     public void onNeighborBlockChange(World world, int x, int y, int z, Block neighbor) {
-        if (world.isBlockIndirectlyGettingPowered(x, y, z)) {
-            prime(world, x, y, z, com.nuklir.NuklirConfig.fuseTicks, null);
-        }
+        if (world.isBlockIndirectlyGettingPowered(x, y, z)) prime(world, x, y, z);
+    }
+
+    @Override
+    public int damageDropped(int meta) {
+        return 0;
     }
 
     @Override
     public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer p, int side, float hx, float hy, float hz) {
         ItemStack held = p.getCurrentEquippedItem();
-        if (held == null) return false;
-        if (held.getItem() == Items.flint_and_steel || held.getItem() == NuklirMod.itemDetonator) {
-            prime(world, x, y, z, com.nuklir.NuklirConfig.fuseTicks, p);
+        if (held != null && (held.getItem() == Items.flint_and_steel || held.getItem() == NuklirMod.itemDetonator)) {
+            prime(world, x, y, z);
             if (held.getItem() == Items.flint_and_steel) held.damageItem(1, p);
             return true;
         }
-        return false;
+        // tangan kosong / benda lain: ganti waktu ledak
+        if (!world.isRemote) {
+            int meta = (world.getBlockMetadata(x, y, z) + 1) % com.nuklir.NuklirConfig.fuseCount();
+            world.setBlockMetadataWithNotify(x, y, z, meta, 2);
+            int sec = com.nuklir.NuklirConfig.fuseSeconds(meta);
+            String label = sec >= 60 ? (sec / 60) + " menit" + (sec % 60 != 0 ? " " + (sec % 60) + " detik" : "") : sec + " detik";
+            p.addChatMessage(new ChatComponentText(EnumChatFormatting.YELLOW + "Waktu ledak: "
+                    + EnumChatFormatting.GOLD + label));
+            world.playSoundEffect(x + 0.5D, y + 0.5D, z + 0.5D, "random.click", 0.6F, 1.6F);
+        }
+        return true;
     }
 
     /** Reaksi berantai: bom lain ikut meledak dengan sumbu pendek acak. */

@@ -2,7 +2,6 @@ package com.nuklir.item;
 
 import java.util.List;
 
-import com.nuklir.NuklirConfig;
 import com.nuklir.NuklirMod;
 import com.nuklir.block.BlockNukeBomb;
 import com.nuklir.block.TileEntityNukeBomb;
@@ -40,7 +39,7 @@ public class ItemDetonator extends Item {
         int found = 0;
         for (TileEntityNukeBomb te : targets) {
             if (w.getBlock(te.xCoord, te.yCoord, te.zCoord) != NuklirMod.blockNuke) continue;
-            BlockNukeBomb.prime(w, te.xCoord, te.yCoord, te.zCoord, NuklirConfig.fuseTicks, p);
+            BlockNukeBomb.prime(w, te.xCoord, te.yCoord, te.zCoord);
             found++;
         }
         if (found > 0) {
