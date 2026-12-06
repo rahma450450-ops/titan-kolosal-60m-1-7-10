@@ -198,5 +198,11 @@ File baru:
 
 ## Status
 - [x] Semua kode + aset ada di disk, pose diverifikasi lewat render 3D
-- [ ] Build GitHub Actions (menunggu hasil push ini)
-- [ ] User tes in-game
+- [x] Build GitHub Actions **SUKSES** (run 47651313611, commit 5bf11da)
+- [ ] User tes in-game: cek apakah tinggi 40/120 terasa pas, awan jamur sudah cukup tebal,
+      getaran kamera kekencengan atau kurang, timer ledak jalan semua
+
+## Download JAR
+https://github.com/rahma450450-ops/titan-kolosal-60m-1-7-10/actions
+-> run terbaru -> artifact **TitanKolosal60M-1.7.10-JAR**
+Satu JAR berisi 2 mod: `titankolosal` (Titan Kolosal 60 m + Titan Rod Reis) dan `nuklir`.

@@ -473,13 +473,13 @@ public class EntityTitanRodReis extends EntityCreature implements IBossDisplayDa
         double fx = -Math.sin(yaw), fz = Math.cos(yaw);
         int ops = 0;
         for (double fwd = 50.0D; fwd <= 96.0D && ops < 1100; fwd += 1.0D) {
-            for (double side = -16.0D; side <= 16.0D && ops < 700; side += 1.0D) {
+            for (double side = -16.0D; side <= 16.0D && ops < 1100; side += 1.0D) {
                 int x = MathHelper.floor_double(this.posX + rx * side + fx * fwd);
                 int z = MathHelper.floor_double(this.posZ + rz * side + fz * fwd);
                 if (!this.worldObj.blockExists(x, 64, z)) continue;
                 int top = Math.min(255, this.worldObj.getHeightValue(x, z));
                 int bottom = Math.max(1, MathHelper.floor_double(this.posY));
-                for (int y = top; y >= bottom && ops < 700; y--) {
+                for (int y = top; y >= bottom && ops < 1100; y--) {
                     Block b = this.worldObj.getBlock(x, y, z);
                     if (isCrushable(b, x, y, z)) {
                         this.worldObj.setBlock(x, y, z, Blocks.air, 0, 2);
