@@ -286,5 +286,16 @@ Hasil akhir dari 15 km di detik ke-100: jamur klasik (topi lebar pipih + batang 
 ## Status update 4
 - [x] Titan (A, B, C): build sukses (run 47711846595)
 - [x] Nuke 3 km (D, E) versi pertama: build sukses (run 47712467906)
-- [ ] Perbaikan bentuk awan (F): menunggu build
-- [ ] User tes in-game
+- [x] Perbaikan bentuk awan (F): build sukses (run 47712909107, commit 398ff7d)
+- [ ] User tes in-game: FPS saat awan jamur penuh (kalau berat turunkan `cloudDensity`), apakah Rod Reis
+      sudah menapak, apakah panasnya kekencengan, apakah getaran langkah pas
+
+## Download (update 4)
+https://github.com/rahma450450-ops/titan-kolosal-60m-1-7-10/actions/runs/47712909107
+-> scroll paling bawah -> Artifacts -> TitanKolosal60M-1.7.10-JAR (harus login GitHub, buka di browser/desktop site)
+
+## Catatan penting untuk user
+- **Hapus atau biarkan config lama** — kunci radius lama dibuang otomatis, jadi nilai 3 km langsung berlaku.
+- Kerusakan blok hanya di chunk yang dimuat. Visual (awan, dinding api) tetap kelihatan sampai ~9 km.
+- Gelombang api 8 km/jam -> ke tepi 3 km butuh ~22 menit (sesuai permintaan awal). Bisa dinaikkan di `waveSpeedKmh`.
+- Belum ada yang dites di game sungguhan; build lolos kompilasi, bentuk awan dicek lewat simulasi.
