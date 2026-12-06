@@ -141,7 +141,7 @@ public class ClientProxy extends CommonProxy {
         // --- 1. bola api: gumpalan menyala yang menggelembung
         if (age < 70 * q) {
             float grow = Math.min(1.0F, age / (float) Math.max(1, (int) (fireR / NuklirConfig.fireballSpeed)));
-            int cnt = NukeFX.count(age < 6 ? 48.0F : 14.0F);
+            int cnt = NukeFX.count(age < 6 ? 48.0F : 14.0F / q);
             for (int i = 0; i < cnt; i++) {
                 double a = r.nextDouble() * Math.PI * 2.0D;
                 double b = Math.acos(2.0D * r.nextDouble() - 1.0D);
@@ -159,12 +159,12 @@ public class ClientProxy extends CommonProxy {
         // --- 2. batang awan jamur: tiga lapis supaya pekat, tersedot berputar ke poros
         if (age > 6 && age < rise + 700 * q) {
             boolean young = age < rise;
-            int cnt = NukeFX.count(young ? 15.0F : 5.0F);
+            int cnt = NukeFX.count((young ? 5.0F : 2.5F) / q);
             for (int i = 0; i < cnt; i++) {
                 double a = r.nextDouble() * Math.PI * 2.0D;
                 int layer = i % 3;
-                double rad = fireR * (layer == 0 ? 0.10D + r.nextDouble() * 0.22D
-                        : layer == 1 ? 0.30D + r.nextDouble() * 0.28D : 0.55D + r.nextDouble() * 0.40D);
+                double rad = fireR * (layer == 0 ? 0.10D + r.nextDouble() * 0.25D
+                        : layer == 1 ? 0.35D + r.nextDouble() * 0.33D : 0.65D + r.nextDouble() * 0.45D);
                 double h = r.nextDouble() * top * 0.9D;
                 boolean hot = h < fireR * 1.8D && age < 110 * q;
                 float grey = 0.30F + 0.22F * layer + r.nextFloat() * 0.1F;
@@ -183,7 +183,7 @@ public class ClientProxy extends CommonProxy {
             float capGrow = Math.min(1.0F, (age - 22 * q) / (220.0F * q));
             double capR = fireR * (1.2D + 2.3D * capGrow);
             boolean young = age < rise;
-            int cnt = NukeFX.count(young ? 24.0F : 8.0F);
+            int cnt = NukeFX.count((young ? 7.0F : 4.0F) / q);
             for (int i = 0; i < cnt; i++) {
                 double a = r.nextDouble() * Math.PI * 2.0D;
                 int kind = i % 4;
@@ -195,20 +195,20 @@ public class ClientProxy extends CommonProxy {
                             n.z + Math.sin(a) * rr, Math.cos(a) * 0.3D * q, 0.05D * q, Math.sin(a) * 0.3D * q,
                             fireR * 0.8F, fireR * 1.7F, (int) ((180 + r.nextInt(130)) * q),
                             g + 0.1F, g + 0.07F, g + 0.04F, g * 0.72F, g * 0.70F, g * 0.70F,
-                            0.66F, 0.975F, 0.0F, false, n.x, n.z, -0.008F * q);
+                            0.66F, 0.975F, 0.0F, false, n.x, n.z, -0.0010F * q);
                     continue;
                 }
                 // isi kubah: sebaran merata di dalam lingkaran, condong ke pinggir
                 double u = r.nextDouble();
                 double rr = capR * Math.sqrt(u) * (kind == 0 ? 0.75D : 1.1D);
-                double hy = top + (r.nextDouble() - 0.30D) * fireR * (1.5D - 0.8D * (rr / capR));
+                double hy = top + (r.nextDouble() - 0.40D) * fireR * (1.2D - 0.7D * (rr / capR));
                 float dark = 0.36F + r.nextFloat() * 0.30F;
                 NukeFX.spawnSwirl(n.x + Math.cos(a) * rr, n.y + hy, n.z + Math.sin(a) * rr,
-                        Math.cos(a) * 0.30D * q, (0.20D + r.nextDouble() * 0.22D) * q, Math.sin(a) * 0.30D * q,
-                        fireR * 0.8F, fireR * 1.7F, (int) ((220 + r.nextInt(170)) * q),
+                        Math.cos(a) * 0.30D * q, (0.06D + r.nextDouble() * 0.10D) * q, Math.sin(a) * 0.30D * q,
+                        fireR * 0.8F, fireR * 1.7F, (int) ((140 + r.nextInt(110)) * q),
                         dark + 0.20F, dark + 0.14F, dark + 0.02F, dark * 0.72F, dark * 0.70F, dark * 0.68F,
-                        0.84F, 0.978F, 0.0015F * q, false,
-                        n.x, n.z, -0.014F * q);
+                        0.86F, 0.978F, 0.0F, false,
+                        n.x, n.z, -0.0016F * q);
             }
         }
 
@@ -216,7 +216,7 @@ public class ClientProxy extends CommonProxy {
         if (age > 8 && age < rise * 1.6F) {
             boolean young = age < rise;
             double surgeR = Math.min(destR * 0.4D, fireR * (0.8D + 2.6D * Math.min(1.0D, age / (rise * 0.8D))));
-            int cnt = NukeFX.count(young ? 9.0F : 3.0F);
+            int cnt = NukeFX.count((young ? 3.0F : 1.0F) / q);
             for (int i = 0; i < cnt; i++) {
                 double a = r.nextDouble() * Math.PI * 2.0D;
                 double rr = surgeR * (0.65D + r.nextDouble() * 0.45D);

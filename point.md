@@ -218,4 +218,73 @@ Permintaan user (verbatim):
 
 (Catatan: user memanggil skill `unreal-skill`, tapi itu skill Unreal Engine dan tidak cocok di sini. Permintaannya dikerjakan langsung di mod.)
 
-## Status: SEDANG DIKERJAKAN
+## A. Rod Reis melayang — PENYEBAB & FIX
+- `RenderLiving` vanilla selalu `glTranslatef(0, -1.5078125, 0)` karena model vanilla menapak di y = 24 px.
+- Model Rod Reis menapak di y = 0, dan renderernya men-scale 16x di `preRenderCallback`
+  -> geseran 1,5 ikut jadi 24 blok -> titan melayang ~24 blok.
+- Fix: `preRenderCallback` setelah `glScalef(16)` tambah `glTranslatef(0, 1.5078125F, 0)` (membatalkan geseran).
+- Titan Kolosal TIDAK kena: modelnya pakai konvensi vanilla (kaki di y=24).
+
+## B. Langkah titan: getaran + uap panas
+- Titan Kolosal: tiap `EV_STOMP_L/R` -> `CameraShake.addAt(kaki, 0.42, 150 blok)` + 12 kepulan uap panas di telapak.
+- Rod Reis: tiap `EV_DRAG` (satu tarikan tangan, kiri-kanan bergantian) -> getaran 0.36 radius 170 di posisi tangan + 18 uap panas.
+- Kalau kita sendiri yang jadi titan, getarannya dikurangi jadi 45%.
+- `hotSteam()` = uap putih kekuningan yang naik cepat + bara kecil menyala.
+- Config `performance.stepShake`.
+
+## C. Rod Reis panas kalau didekati
+- Server, tiap 10 tick: entity dalam `heatRadius` (24 blok) dari KULITNYA (jarak ke part box terdekat, bukan ke pusat).
+  `f = 1 - jarak/24`, damage `0.5 + heatDamage*0.5*f²` (heatDamage 5/detik), terbakar kalau f > 0.4.
+- DamageSource baru `titanHeat` (fire damage -> Potion Fire Resistance melindungi). Titan lain kebal.
+- Tiap detik 14 percobaan menyulut api di daun/kayu/rumput dekat badannya (ikut mobGriefing, config `igniteBlocks`).
+- Client: uap panas naik dari tanah di sekeliling badan; layar membara oranye (vignette + rona, berdenyut) makin pekat makin dekat.
+- Config section `rodreis`: `heatRadius`, `heatDamage`, `igniteBlocks`.
+- Error build saat itu: `@Override` nyasar di atas field `rodReisLeft` -> diperbaiki. Build sukses (run 47711846595).
+
+## D. Nuke 3 km — kenapa tidak bisa cuma ganti angka
+| Masalah di radius 3000 | Solusi |
+|---|---|
+| Array kolom tersortir = 28 juta long (~226 MB), pack dx cuma ±512 | `RingWalker`: cincin demi cincin, memori 1 cincin (~19 ribu titik). Diuji: radius 0..300 sama persis dengan brute force, 28 juta kolom = 221 ms |
+| Entity hanya dikirim ke pemain dalam jarak pandang (~150 blok) | `PacketNukeState` (SimpleNetworkWrapper channel `nuklir`) ke semua pemain dalam `max(1500, 3x radius)` tiap 10 tick; client meneruskan sendiri di antaranya |
+| Far plane kamera ~2x render distance -> awan terpotong | `FarClip`: `GL_DEPTH_CLAMP` (proyeksi tidak diubah, jadi gunung tetap menutupi awan; yang di luar far plane dijepit ke kedalaman terjauh). Fallback tanpa depth clamp: far plane proyeksi dijauhkan |
+| Chunk pusat unload kalau pemain jauh -> ledakan berhenti | `ForgeChunkManager` tiket ENTITY 5x5 chunk di pusat, dilepas saat selesai |
+| `getEntitiesWithinAABB` kotak 6x6 km = 140 ribu chunk per cek | Loop `loadedEntityList` |
+| Rumah cuma kehilangan atap (ground = blok solid teratas) | `findTerrain`: cari tanah alami dulu, semua di atasnya diratakan sesuai kekuatan |
+| Kolom di chunk tak dimuat | dilewati gratis (tidak memuat/menggenerate chunk). **Kerusakan blok hanya di chunk yang dimuat** |
+
+Angka bawaan baru (kunci config lama dibuang otomatis supaya nilai 3 km berlaku):
+- `radiusKehancuranBlok` 3000 (maks 4000)
+- `bolaApiPersenRadius` 0.12 -> bola api 360 blok
+- `kawahPersenRadius` 0.06 -> kawah 180 blok, `kawahKedalamanBlok` 28
+- `bolaApiKecepatan` 8 blok/tick
+- Gelombang api tetap **8 km/jam** -> 3 km butuh ~22,5 menit (permintaan awal user)
+- EMP 2,5x = 7,5 km, radiasi panas 1,6x = 4,8 km
+
+## E. Visual nuke lebih tebal
+- Awan dibagi kolam terpisah: `MAX_CLOUD 3800` + `MAX_GROUND 2800` -> awan raksasa tidak menghabiskan jatah dinding api.
+- Semua dimensi awan ikut skala `S = bolaApi/22` (3 km ~16x); kecepatan & umur partikel x `sqrt(S)`.
+  Puncak awan `fireR*0.8 + min(R*1.9, 400 + R*0.75)` -> ~2900 blok untuk 3 km; topi s/d 3,5x bola api (~1260 blok).
+- **Base surge** baru: rok debu tebal menggelinding keluar di kaki batang jamur.
+- **Dinding api hanya di busur yang terlihat pemain** (`arcSpan`): keliling 19 km tidak disebar rata lagi -> jauh lebih rapat.
+  Dekat (<=200 blok): 48/tick, lidah api setinggi 12, pilar api 10-25, kanopi asap hitam 8-32, debu.
+  Jauh (<=2,6 km): dinding api + asap raksasa di cakrawala, kelihatan mendekat.
+- Bola api 3 kulit berlapis. Haze: awan berkilometer jauhnya memudar ke warna langit.
+- **Dentuman datang telat sesuai kecepatan suara** (343 m/s -> 3 km ~9 detik) + getaran gelombang tekanan saat itu.
+- Suara api + gemuruh saat dinding api mendekat.
+
+## F. Verifikasi visual nuke (simulasi Python yang meniru persis sistem partikelnya)
+Skrip: menjalankan rumus spawn/fisika yang sama tick demi tick, dirender dari 3 km dan 15 km.
+Hasil percobaan pertama -> 2 masalah nyata (ternyata juga ada di nuke kecil versi lama):
+1. **Kolam awan penuh di detik ke-10** (3787/3800) -> partikel baru ditolak acak, batang & topi menipis.
+   Fix: laju spawn dibagi `sqrt(skala)` (umur partikel dikali `sqrt(skala)`), jumlah stabil ~2700 di bawah batas.
+2. **Topi melebar ~4 km dan bolong**: dorongan keluar `pull -0.014` dengan drag 0.978 = kecepatan terminal
+   2,5 blok/tick x umur 1500 tick. Fix: `-0.0016` (topi), `-0.0010` (kerah).
+3. Topi tercoreng vertikal (gumpalan tinggi): partikel topi tidak lagi naik terus (lift 0), sebaran vertikal
+   lebih tipis, umur lebih pendek supaya menempel di puncak yang sedang naik. Batang dibuat lebih gemuk.
+Hasil akhir dari 15 km di detik ke-100: jamur klasik (topi lebar pipih + batang + rok debu).
+
+## Status update 4
+- [x] Titan (A, B, C): build sukses (run 47711846595)
+- [x] Nuke 3 km (D, E) versi pertama: build sukses (run 47712467906)
+- [ ] Perbaikan bentuk awan (F): menunggu build
+- [ ] User tes in-game
