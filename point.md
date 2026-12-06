@@ -198,7 +198,7 @@ File baru:
 
 ## Status
 - [x] Semua kode + aset ada di disk, pose diverifikasi lewat render 3D
-- [x] Build GitHub Actions **SUKSES** (run 47651313611, commit 5bf11da)
+- [x] Build GitHub Actions **SUKSES** (run 47651313611 commit 5bf11da, lalu commit 9e8be7c juga sukses)
 - [ ] User tes in-game: cek apakah tinggi 40/120 terasa pas, awan jamur sudah cukup tebal,
       getaran kamera kekencengan atau kurang, timer ledak jalan semua
 
