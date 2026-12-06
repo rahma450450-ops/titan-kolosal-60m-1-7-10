@@ -2,8 +2,10 @@ package com.titan.kolosal;
 
 import com.titan.kolosal.command.CommandSummonTitan;
 import com.titan.kolosal.entity.EntityTitanKolosal;
+import com.titan.kolosal.entity.EntityTitanRodReis;
 import com.titan.kolosal.item.ItemODMAntiTitanBlade;
 import com.titan.kolosal.item.ItemTitanSerum;
+import com.titan.kolosal.item.ItemRodReisSpawner;
 import com.titan.kolosal.item.ItemTitanSpawner;
 import com.titan.kolosal.network.PacketTitan;
 import com.titan.kolosal.proxy.CommonProxy;
@@ -45,6 +47,7 @@ public class TitanKolosalMod {
     public static Item itemTitanSpawner;
     public static Item itemTitanSerum;
     public static Item itemOdmBlade;
+    public static Item itemRodReisSpawner;
 
     public static final Item.ToolMaterial MATERIAL_ODM = EnumHelper.addToolMaterial("TK_ULTRACARBON", 3, 1800, 10.0F, 5.0F, 18);
 
@@ -68,6 +71,9 @@ public class TitanKolosalMod {
         GameRegistry.registerItem(itemTitanSpawner, "titan_spawner");
         GameRegistry.registerItem(itemTitanSerum, "titan_serum");
         GameRegistry.registerItem(itemOdmBlade, "odm_blade");
+        itemRodReisSpawner = new ItemRodReisSpawner().setUnlocalizedName("rodReisSpawner")
+                .setTextureName(MODID + ":rodreis_spawner").setCreativeTab(TAB_TITAN);
+        GameRegistry.registerItem(itemRodReisSpawner, "rodreis_spawner");
 
         network = NetworkRegistry.INSTANCE.newSimpleChannel(MODID);
         network.registerMessage(PacketTitan.Handler.class, PacketTitan.class, 0, Side.SERVER);
@@ -77,6 +83,7 @@ public class TitanKolosalMod {
     public void init(FMLInitializationEvent e) {
         // tracking range 160, update tiap 2 tick, kirim velocity
         EntityRegistry.registerModEntity(EntityTitanKolosal.class, "TitanKolosal", 0, this, 160, 2, true);
+        EntityRegistry.registerModEntity(EntityTitanRodReis.class, "TitanRodReis", 1, this, 160, 2, true);
 
         GameRegistry.addRecipe(new ItemStack(itemTitanSpawner), "RGR", "GNG", "RGR",
                 'R', Blocks.redstone_block, 'G', Items.ghast_tear, 'N', Items.diamond);
@@ -84,6 +91,8 @@ public class TitanKolosalMod {
                 'B', Items.blaze_powder, 'G', Items.gold_ingot, 'L', Items.glass_bottle, 'E', Items.emerald);
         GameRegistry.addRecipe(new ItemStack(itemOdmBlade), "  I", " I ", "S  ",
                 'I', Items.iron_ingot, 'S', Items.stick);
+        GameRegistry.addRecipe(new ItemStack(itemRodReisSpawner), "BGB", "GNG", "BGB",
+                'B', Items.bone, 'G', Items.ghast_tear, 'N', Items.nether_star);
 
         TitanEvents events = new TitanEvents();
         MinecraftForge.EVENT_BUS.register(events);

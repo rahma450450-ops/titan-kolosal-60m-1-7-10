@@ -16,6 +16,11 @@ public class TitanConfig {
     public static float particleAmount = 1.0F;
     public static double walkSpeed = 0.32D;
     public static double shifterSpeed = 0.45D;
+    public static float rodReisHealth = 6000F;
+    public static float rodReisDamage = 26F;
+    public static double rodReisSpeed = 0.22D;
+    public static double rodReisSlamRadius = 30D;
+    public static int rodReisStandCooldown = 420;
 
     public static void load(File file) {
         Configuration c = new Configuration(file);
@@ -27,6 +32,15 @@ public class TitanConfig {
         walkSpeed = c.get(g, "walkSpeed", 0.32D, "Kecepatan jalan titan liar (blok/tick)").getDouble(0.32D);
         shifterSpeed = c.get(g, "shifterSpeed", 0.45D, "Kecepatan jalan titan pemain (blok/tick)").getDouble(0.45D);
         trampleBlocks = c.get(g, "trampleBlocks", true, "Injakan titan menghancurkan daun/tanaman/kaca/kayu (ikut gamerule mobGriefing)").getBoolean(true);
+
+        String rr = "rodreis";
+        rodReisHealth = (float) c.get(rr, "health", 6000.0D, "HP Titan Rod Reis.").getDouble(6000.0D);
+        rodReisDamage = (float) c.get(rr, "biteDamage", 26.0D, "Damage gigitan Rod Reis.").getDouble(26.0D);
+        rodReisSpeed = c.get(rr, "crawlSpeed", 0.22D, "Kecepatan merangkak (blok/tick).", 0.02D, 2.0D).getDouble(0.22D);
+        rodReisSlamRadius = c.get(rr, "slamRadius", 30.0D,
+                "Radius hantaman badan saat dia berdiri 120 m lalu menjatuhkan diri.", 4.0D, 90.0D).getDouble(30.0D);
+        rodReisStandCooldown = c.get(rr, "standCooldownTicks", 420,
+                "Jeda sebelum dia berdiri lagi (tick, 20 = 1 detik).", 40, 12000).getInt(420);
 
         String x = "explosion";
         explosionDamage = (float) c.get(x, "damage", 40.0D, "Damage ledakan transformasi di pusat").getDouble(40.0D);

@@ -5,3 +5,5 @@ item.titanSerum.name=Colossal Titan Serum
 item.odmBlade.name=ODM Anti-Titan Blade
 death.attack.titanBlast=%1$s was blown apart by %2$s's transformation blast
 death.attack.titanSteam=%1$s was boiled by %2$s's scalding steam
+entity.titankolosal.TitanRodReis.name=Rod Reiss Titan
+item.rodReisSpawner.name=Rod Reiss Titan Summoning Crystal

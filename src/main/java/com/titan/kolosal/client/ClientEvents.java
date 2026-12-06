@@ -3,6 +3,7 @@ package com.titan.kolosal.client;
 import com.titan.kolosal.TitanKolosalMod;
 import com.titan.kolosal.client.fx.TitanFX;
 import com.titan.kolosal.entity.EntityTitanKolosal;
+import com.titan.kolosal.entity.ITitanBody;
 import com.titan.kolosal.item.ItemODMAntiTitanBlade;
 import com.titan.kolosal.network.PacketTitan;
 
@@ -14,6 +15,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityClientPlayerMP;
 import net.minecraft.client.renderer.EntityRenderer;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.MovingObjectPosition;
@@ -78,7 +80,7 @@ public class ClientEvents {
 
         // raytrace kustom: vanilla tidak bisa mengenai bagian atas entity setinggi 60 blok
         MovingObjectPosition mop = mc.objectMouseOver;
-        if (mop != null && mop.typeOfHit == MovingObjectPosition.MovingObjectType.ENTITY && mop.entityHit instanceof EntityTitanKolosal) return;
+        if (mop != null && mop.typeOfHit == MovingObjectPosition.MovingObjectType.ENTITY && mop.entityHit instanceof ITitanBody) return;
 
         ItemStack held = p.getCurrentEquippedItem();
         double reach = mc.playerController.getBlockReachDistance();
@@ -90,13 +92,13 @@ public class ClientEvents {
         if (mop != null && mop.typeOfHit != MovingObjectPosition.MovingObjectType.MISS && mop.hitVec != null) {
             best = Math.min(best, mop.hitVec.distanceTo(eye));
         }
-        EntityTitanKolosal hit = null;
+        EntityLivingBase hit = null;
         for (Object o : mc.theWorld.loadedEntityList) {
-            if (!(o instanceof EntityTitanKolosal)) continue;
-            EntityTitanKolosal t = (EntityTitanKolosal) o;
+            if (!(o instanceof ITitanBody) || !(o instanceof EntityLivingBase)) continue;
+            EntityLivingBase t = (EntityLivingBase) o;
             if (t.isDead || t.getHealth() <= 0.0F || t.riddenByEntity == p) continue;
-            if (t.getDistanceSqToEntity(p) > 100.0D * 100.0D) continue;
-            for (AxisAlignedBB b : t.getPartBoxes()) {
+            if (t.getDistanceSqToEntity(p) > 140.0D * 140.0D) continue;
+            for (AxisAlignedBB b : ((ITitanBody) t).getPartBoxes()) {
                 double d;
                 if (b.isVecInside(eye)) {
                     d = 0.0D;

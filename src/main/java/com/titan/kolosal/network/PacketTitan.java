@@ -1,6 +1,7 @@
 package com.titan.kolosal.network;
 
 import com.titan.kolosal.entity.EntityTitanKolosal;
+import com.titan.kolosal.entity.ITitanBody;
 
 import cpw.mods.fml.common.network.simpleimpl.IMessage;
 import cpw.mods.fml.common.network.simpleimpl.IMessageHandler;
@@ -44,14 +45,13 @@ public class PacketTitan implements IMessage {
             EntityPlayerMP p = ctx.getServerHandler().playerEntity;
             if (p == null || p.isDead) return null;
             Entity e = p.worldObj.getEntityByID(m.entityId);
-            if (!(e instanceof EntityTitanKolosal)) return null;
-            EntityTitanKolosal t = (EntityTitanKolosal) e;
+            if (!(e instanceof ITitanBody)) return null;
             if (m.action == HIT) {
-                if (p.ridingEntity == null && t.isEntityAlive() && t.canPlayerReach(p)) {
-                    p.attackTargetEntityWithCurrentItem(t);
+                if (p.ridingEntity == null && e.isEntityAlive() && ((ITitanBody) e).canPlayerReach(p)) {
+                    p.attackTargetEntityWithCurrentItem(e);
                 }
-            } else {
-                t.handleRiderAction(p, m.action);
+            } else if (e instanceof EntityTitanKolosal) {
+                ((EntityTitanKolosal) e).handleRiderAction(p, m.action);
             }
             return null;
         }

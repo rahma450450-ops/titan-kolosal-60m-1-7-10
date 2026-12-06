@@ -2,6 +2,7 @@ package com.titan.kolosal.command;
 
 import java.util.List;
 
+import com.titan.kolosal.item.ItemRodReisSpawner;
 import com.titan.kolosal.item.ItemTitanSerum;
 import com.titan.kolosal.item.ItemTitanSpawner;
 
@@ -22,7 +23,7 @@ public class CommandSummonTitan extends CommandBase {
 
     @Override
     public String getCommandUsage(ICommandSender s) {
-        return "/titankolosal [liar|ubah]";
+        return "/titankolosal [liar|ubah|rodreis]";
     }
 
     @Override
@@ -38,6 +39,21 @@ public class CommandSummonTitan extends CommandBase {
             EntityPlayerMP p = getCommandSenderAsPlayer(s);
             if (p.ridingEntity != null) throw new WrongUsageException("Turun dulu sebelum berubah!");
             ItemTitanSerum.transform(w, p);
+            return;
+        }
+        if ("rodreis".equalsIgnoreCase(mode) || "rod".equalsIgnoreCase(mode)) {
+            float ry = 0.0F;
+            double rx2, ry2, rz2;
+            if (s instanceof EntityPlayerMP) {
+                EntityPlayerMP pp = (EntityPlayerMP) s;
+                ry = pp.rotationYaw;
+                rx2 = pp.posX; ry2 = pp.posY; rz2 = pp.posZ;
+            } else {
+                ChunkCoordinates cc = s.getPlayerCoordinates();
+                rx2 = cc.posX + 0.5D; ry2 = cc.posY; rz2 = cc.posZ + 0.5D;
+            }
+            ItemRodReisSpawner.spawn(w, rx2, ry2, rz2, ry);
+            s.addChatMessage(new ChatComponentText("Titan Rod Reis dipanggil!"));
             return;
         }
         if (!"liar".equalsIgnoreCase(mode) && !"wild".equalsIgnoreCase(mode)) throw new WrongUsageException(getCommandUsage(s));
@@ -58,6 +74,6 @@ public class CommandSummonTitan extends CommandBase {
     @Override
     @SuppressWarnings("rawtypes")
     public List addTabCompletionOptions(ICommandSender s, String[] args) {
-        return args.length == 1 ? getListOfStringsMatchingLastWord(args, "liar", "ubah") : null;
+        return args.length == 1 ? getListOfStringsMatchingLastWord(args, "liar", "ubah", "rodreis") : null;
     }
 }

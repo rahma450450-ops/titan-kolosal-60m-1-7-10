@@ -82,7 +82,7 @@ Karena gelombangnya lambat (8 km/jam = 0,111 blok/tick), radius 70 butuh ~31 det
 ## Isi
 | Benda | Cara pakai |
 |---|---|
-| **Bom Nuklir** (blok) | Nyalakan dengan redstone, flint & steel, atau detonator. Sumbu 5 detik. |
+| **Bom Nuklir** (blok) | Klik kanan tangan kosong = ganti timer (**10 detik / 30 detik / 1 menit / 3 menit**). Nyalakan dengan redstone, flint & steel, atau detonator. |
 | **Detonator Jarak Jauh** | Klik kanan: nyalakan semua bom nuklir dalam 64 blok sekaligus. |
 | `/nuklir [radius]` | Langsung meledak di tempatmu. |
 | `/nuklir bom [detik]` | Jatuhkan bom yang sedang menghitung mundur. |
@@ -93,5 +93,24 @@ Resep: **Bom** = 4 TNT di sudut, 4 Redstone di sisi, 1 Gold Block di tengah.
 ## Config (`config/nuklir.cfg`)
 `waveSpeedKmh` (default 8), `destroyRadius`, `fireballRadius`, `craterRadius`/`craterDepth`,
 `empRadiusMultiplier`/`speedMultiplier`/`extraBlocks`, `thermalMultiplier`, `falloutSeconds`,
-`maxBlockOpsPerTick`, `particleAmount`, `screenFlash`, `destroyBlocks`.
+`maxBlockOpsPerTick`, `particleAmount`, `screenFlash`, `destroyBlocks`,
+`fuseOptionsSeconds` (pilihan timer), `cloudDensity` (ketebalan awan jamur), `cameraShake`.
 Kerusakan blok ikut gamerule `mobGriefing`.
+
+## Titan Rod Reis
+
+Titan raksasa yang **merangkak setinggi 40 blok** dan bisa **berdiri setinggi 120 blok**.
+Satu model dengan tulang punggung berantai, posenya di-lerp jadi perubahannya mulus.
+
+| | |
+|---|---|
+| HP / damage | 6000 / 26 |
+| Merangkak | badan rendah, kepala menyeret di tanah, tangan menarik, blok di depan remuk |
+| Berdiri | bangkit sampai 120 blok, lalu **menghantam** (AoE radius 30, getaran kamera) |
+| Titik lemah | **tengkuk** (part index 5), damage x5 (x8 pakai Pedang ODM) |
+
+Panggil pakai **Kristal Pemanggil Titan Rod Reis**
+(resep: Tulang di 4 sudut, Ghast Tear di 4 sisi, Nether Star di tengah) — muncul 40 blok di depanmu.
+
+Config `config/titankolosal.cfg` section `rodreis`:
+`rodReisHealth`, `rodReisDamage`, `rodReisSpeed`, `rodReisSlamRadius`, `rodReisStandCooldown`.

@@ -5,9 +5,13 @@ import java.util.Random;
 import com.titan.kolosal.TitanConfig;
 import com.titan.kolosal.client.ClientEvents;
 import com.titan.kolosal.client.fx.TitanFX;
+import com.modfx.CameraShake;
 import com.titan.kolosal.client.model.ModelTitanKolosal;
+import com.titan.kolosal.client.model.ModelTitanRodReis;
 import com.titan.kolosal.client.render.RenderTitanKolosal;
+import com.titan.kolosal.client.render.RenderTitanRodReis;
 import com.titan.kolosal.entity.EntityTitanKolosal;
+import com.titan.kolosal.entity.EntityTitanRodReis;
 
 import cpw.mods.fml.client.registry.RenderingRegistry;
 import cpw.mods.fml.common.FMLCommonHandler;
@@ -24,6 +28,8 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void init() {
         RenderingRegistry.registerEntityRenderingHandler(EntityTitanKolosal.class, new RenderTitanKolosal(new ModelTitanKolosal()));
+        RenderingRegistry.registerEntityRenderingHandler(EntityTitanRodReis.class, new RenderTitanRodReis(new ModelTitanRodReis()));
+        CameraShake.init();
         ClientEvents ev = new ClientEvents();
         MinecraftForge.EVENT_BUS.register(ev);
         FMLCommonHandler.instance().bus().register(ev);
@@ -240,6 +246,103 @@ public class ClientProxy extends CommonProxy {
             double sp = 1.5D + r.nextDouble() * 0.6D;
             dust(x + Math.cos(a) * 3.0D, y + 0.5D + r.nextDouble(), z + Math.sin(a) * 3.0D, Math.cos(a) * sp, 0.03D, Math.sin(a) * sp, gc,
                     2.5F + r.nextFloat() * 1.5F);
+        }
+    }
+
+    // ------------------------------------------------------------------ Titan Rod Reis
+
+    @Override
+    public void rodReisClientTick(EntityTitanRodReis t) {
+        Random r = rand();
+        if (TitanFX.amount() <= 0.0F) return;
+        AxisAlignedBB[] parts = t.getPartBoxes();
+
+        if (t.deathTime > 0) {
+            int n = TitanFX.count(7.0F);
+            for (int i = 0; i < n; i++) {
+                AxisAlignedBB b = parts[r.nextInt(parts.length)];
+                TitanFX.steam(b.minX + (b.maxX - b.minX) * r.nextDouble(), b.maxY,
+                        b.minZ + (b.maxZ - b.minZ) * r.nextDouble(),
+                        (r.nextDouble() - 0.5D) * 0.2D, 0.3D + r.nextDouble() * 0.35D, (r.nextDouble() - 0.5D) * 0.2D,
+                        3.5F + r.nextFloat() * 2.5F, 50 + r.nextInt(30));
+            }
+            return;
+        }
+
+        // uap terus-menerus dari seluruh punggung, lebih deras kalau terluka atau sedang berdiri
+        int n = TitanFX.count(t.isSteaming() ? 5.0F : 2.0F);
+        for (int i = 0; i < n; i++) {
+            AxisAlignedBB b = parts[r.nextInt(parts.length)];
+            TitanFX.steam(b.minX + (b.maxX - b.minX) * r.nextDouble(), b.maxY - 1.0D,
+                    b.minZ + (b.maxZ - b.minZ) * r.nextDouble(),
+                    0.0D, 0.18D + r.nextDouble() * 0.18D, 0.0D, 2.2F + r.nextFloat() * 1.8F, 45 + r.nextInt(25));
+        }
+
+        // uap panas keluar dari mulut
+        if (t.getJawOpen(0.0F) > 0.3F) {
+            double[] m = t.getMouthPos();
+            int k = TitanFX.count(4.0F);
+            for (int i = 0; i < k; i++) {
+                TitanFX.steam(m[0], m[1], m[2], (r.nextDouble() - 0.5D) * 0.5D, 0.15D, (r.nextDouble() - 0.5D) * 0.5D,
+                        2.0F + r.nextFloat() * 1.5F, 30 + r.nextInt(20));
+            }
+        }
+
+        // berdiri setinggi 120 m terasa sampai ke tanah
+        if (t.standFactor() > 0.05F) {
+            CameraShake.addAt(t.posX, t.posY, t.posZ, 0.18F * t.standFactor(), 140.0D, 0.06F);
+        }
+    }
+
+    @Override
+    public void onRodReisEvent(EntityTitanRodReis t, byte id) {
+        Random r = rand();
+        if (id == EntityTitanRodReis.EV_SLAM) {
+            double yaw = Math.toRadians(t.renderYawOffset);
+            double cx = t.posX - Math.sin(yaw) * 26.0D;
+            double cz = t.posZ + Math.cos(yaw) * 26.0D;
+            CameraShake.addAt(cx, t.posY, cz, 1.0F, 220.0D, 0.022F);
+            if (TitanFX.amount() <= 0.0F) return;
+            int[] c = groundColor(t.worldObj, cx, t.posY, cz);
+            int n = TitanFX.count(90.0F);
+            for (int i = 0; i < n; i++) {
+                double a = r.nextDouble() * Math.PI * 2.0D;
+                double sp = 0.8D + r.nextDouble() * 1.1D;
+                dust(cx + Math.cos(a) * 4.0D, t.posY + 0.5D + r.nextDouble() * 2.0D, cz + Math.sin(a) * 4.0D,
+                        Math.cos(a) * sp, 0.1D + r.nextDouble() * 0.3D, Math.sin(a) * sp, c, 3.5F + r.nextFloat() * 2.5F);
+            }
+            int m = TitanFX.count(30.0F);
+            for (int i = 0; i < m; i++) {
+                double a = r.nextDouble() * Math.PI * 2.0D;
+                TitanFX.steam(cx + Math.cos(a) * (2.0D + r.nextDouble() * 12.0D), t.posY + r.nextDouble() * 10.0D,
+                        cz + Math.sin(a) * (2.0D + r.nextDouble() * 12.0D),
+                        Math.cos(a) * 0.4D, 0.45D, Math.sin(a) * 0.4D, 4.0F + r.nextFloat() * 3.0F, 55 + r.nextInt(35));
+            }
+        } else if (id == EntityTitanRodReis.EV_DRAG) {
+            CameraShake.addAt(t.posX, t.posY, t.posZ, 0.12F, 90.0D, 0.05F);
+            if (TitanFX.amount() <= 0.0F) return;
+            int[] c = groundColor(t.worldObj, t.posX, t.posY, t.posZ);
+            int n = TitanFX.count(16.0F);
+            double yaw = Math.toRadians(t.renderYawOffset);
+            for (int i = 0; i < n; i++) {
+                double fwd = r.nextDouble() * 60.0D;
+                double side = (r.nextDouble() - 0.5D) * 26.0D;
+                double x = t.posX - Math.sin(yaw) * fwd + Math.cos(yaw) * side;
+                double z = t.posZ + Math.cos(yaw) * fwd + Math.sin(yaw) * side;
+                dust(x, t.posY + 0.4D, z, (r.nextDouble() - 0.5D) * 0.4D, 0.06D + r.nextDouble() * 0.12D,
+                        (r.nextDouble() - 0.5D) * 0.4D, c, 1.8F + r.nextFloat() * 1.4F);
+            }
+        } else if (id == EntityTitanRodReis.EV_RISE) {
+            CameraShake.addAt(t.posX, t.posY, t.posZ, 0.45F, 180.0D, 0.012F);
+        } else if (id == EntityTitanRodReis.EV_BITE) {
+            if (TitanFX.amount() <= 0.0F) return;
+            double[] m = t.getMouthPos();
+            int n = TitanFX.count(12.0F);
+            for (int i = 0; i < n; i++) {
+                double a = r.nextDouble() * Math.PI * 2.0D;
+                TitanFX.steam(m[0], m[1], m[2], Math.cos(a) * 0.7D, 0.2D, Math.sin(a) * 0.7D,
+                        2.2F, 25 + r.nextInt(15));
+            }
         }
     }
 }

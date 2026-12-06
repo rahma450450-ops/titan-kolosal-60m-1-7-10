@@ -41,7 +41,7 @@ import net.minecraft.world.World;
  * - Cek air/lava dan dorong-dorongan entity dimatikan.
  * - Efek visual dikirim sebagai event 1 byte, partikel dihitung di client.
  */
-public class EntityTitanKolosal extends EntityCreature implements IBossDisplayData {
+public class EntityTitanKolosal extends EntityCreature implements IBossDisplayData, ITitanBody {
 
     public static final float TITAN_HEIGHT = 60.0F;
     /** Ukuran 1 unit model dalam blok (model setinggi 62 unit = 60 blok). */
@@ -192,6 +192,7 @@ public class EntityTitanKolosal extends EntityCreature implements IBossDisplayDa
     };
 
     /** Kotak tabrakan tiap bagian tubuh di koordinat dunia (dipakai client raytrace & validasi server). */
+    @Override
     public AxisAlignedBB[] getPartBoxes() {
         AxisAlignedBB[] out = new AxisAlignedBB[PARTS.length];
         double g = getGrowth(1.0F) * K;
@@ -232,6 +233,7 @@ public class EntityTitanKolosal extends EntityCreature implements IBossDisplayDa
     }
 
     /** Validasi server untuk serangan pemain lewat raytrace kustom. */
+    @Override
     public boolean canPlayerReach(EntityPlayer p) {
         double reach = 7.5D;
         ItemStack held = p.getCurrentEquippedItem();

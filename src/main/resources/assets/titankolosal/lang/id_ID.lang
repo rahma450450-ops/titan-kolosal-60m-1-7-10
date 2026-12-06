@@ -5,3 +5,5 @@ item.titanSerum.name=Serum Titan Kolosal
 item.odmBlade.name=Pedang ODM Anti-Titan
 death.attack.titanBlast=%1$s hancur oleh ledakan transformasi %2$s
 death.attack.titanSteam=%1$s terebus uap panas %2$s
+entity.titankolosal.TitanRodReis.name=Titan Rod Reis
+item.rodReisSpawner.name=Kristal Pemanggil Titan Rod Reis

@@ -605,8 +605,226 @@ def build_items():
     Image.fromarray(img, "RGBA").save(os.path.join(ASSETS, "items", "odm_blade.png"))
 
 
-if __name__ == "__main__":
+def _main():
     build_entity()
     build_steam()
     build_items()
+    build_rodreis()
     print("Aset dibuat di", os.path.normpath(ASSETS))
+
+
+
+# ===================================================================== Titan Rod Reis
+
+# (u, v, w, h, d) — harus sama persis dengan ModelTitanRodReis.java
+ROD_BOXES = {
+    "hips": (172, 37, 20, 11, 18),
+    "s1": (92, 0, 22, 15, 20),
+    "s2": (0, 0, 24, 15, 22),
+    "s3": (0, 37, 22, 15, 20),
+    "s4": (0, 72, 18, 15, 16),
+    "s5": (84, 37, 26, 14, 18),
+    "neck": (176, 0, 12, 9, 12),
+    "head": (68, 72, 14, 12, 16),
+    "jaw": (128, 72, 12, 4, 14),
+    "arm": (0, 103, 8, 18, 8),
+    "fore": (32, 103, 7, 16, 7),
+    "hand": (180, 72, 8, 5, 12),
+    "thigh": (60, 103, 8, 16, 8),
+    "shin": (92, 103, 6, 14, 6),
+    "foot": (220, 72, 7, 3, 11),
+}
+ROD_TEX = 256
+
+SPINE = ("s1", "s2", "s3", "s4", "s5")
+
+
+def check_rod_layout():
+    """Pastikan tidak ada kotak yang bertabrakan dan semuanya muat."""
+    used = np.zeros((ROD_TEX, ROD_TEX), bool)
+    for part, (u, v, w, h, d) in ROD_BOXES.items():
+        bw, bh = 2 * d + 2 * w, d + h
+        assert u + bw <= ROD_TEX and v + bh <= ROD_TEX, f"{part} keluar atlas"
+        area = used[v:v + bh, u:u + bw]
+        assert not area.any(), f"{part} bertabrakan dengan kotak lain"
+        area[:] = True
+
+
+def rod_face(part, face, w, h):
+    """w,h dalam piksel."""
+    U = D
+    back_is_up = part in SPINE or part in ("hips", "neck")
+
+    if part in SPINE or part == "hips":
+        if face == "back":
+            # punggung: tulang belakang menonjol + sirip tulang
+            col = muscle(w, h, angle=0, bundle=9)
+            xx = np.mgrid[0:h, 0:w][1].astype(np.float32)
+            yy = np.mgrid[0:h, 0:w][0].astype(np.float32)
+            ridge = np.clip(1 - np.abs(xx - w / 2) / (1.5 * U), 0, 1)
+            col = blend(col, ridge * (0.75 + 0.25 * np.sin(yy / U * 1.6)), BONE * 0.93, 0.9)
+            for i in range(4):
+                sy = (1.5 + i * 3.4) * U
+                spike = np.clip(1 - np.abs(yy - sy) / (0.55 * U), 0, 1) * np.clip(1 - np.abs(xx - w / 2) / (3.2 * U), 0, 1)
+                col = blend(col, spike, BONE, 0.85)
+            # celah merah menyala di sela tulang
+            col = blend(col, np.clip(1 - np.abs(np.abs(xx - w / 2) - 2.0 * U) / (0.4 * U), 0, 1), [190, 60, 40], 0.5)
+            return ao(col, edge=2.0 * U)
+        if face == "front":
+            # perut, menghadap tanah saat merangkak
+            col = muscle(w, h, angle=0, bundle=8)
+            yy = np.mgrid[0:h, 0:w][0].astype(np.float32)
+            for i in range(5):
+                col = blend(col, np.clip(1 - np.abs(yy - (1.5 + i * 3.0) * U) / (0.45 * U), 0, 1), SINEW, 0.5)
+            return ao(col * 0.82, edge=2.0 * U)
+        if face in ("left", "right"):
+            col = muscle(w, h, angle=72 if face == "left" else -72, bundle=7)
+            yy = np.mgrid[0:h, 0:w][0].astype(np.float32)
+            for i in range(5):
+                col = blend(col, np.clip(1 - np.abs(yy - (1.2 + i * 3.1) * U) / (0.35 * U), 0, 1), SINEW * 0.9, 0.5)
+            return ao(col, edge=1.8 * U)
+        return ao(muscle(w, h, angle=45, bundle=8) * (0.9 if face == "top" else 0.75), edge=1.4 * U, top_light=0)
+
+    if part == "neck":
+        col = muscle(w, h, angle=0, bundle=6)
+        if face == "back":
+            # TENGKUK: titik lemah, ditandai tendon pucat berbentuk berlian
+            yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+            diamond = 1.0 - (np.abs(xx + 0.5 - w / 2) / (w * 0.44) + np.abs(yy + 0.5 - h / 2) / (h * 0.46))
+            col = blend(col, np.clip(diamond * 6, 0, 1), SINEW * 0.95, 0.8)
+            col = blend(col, np.clip(diamond * 6 - 3, 0, 1), [252, 230, 210], 0.65)
+        return ao(col, edge=1.2 * U)
+
+    if part == "head":
+        if face == "front":
+            col = muscle(w, h, angle=0, bundle=7)
+            # mata kecil cekung, jauh di atas
+            for ex in (w * 0.26, w * 0.74):
+                col = blend(col, ellipse_mask(w, h, ex, 2.6 * U, 1.5 * U, 1.0 * U, soft=4), DARK * 0.4, 0.95)
+                col = blend(col, ellipse_mask(w, h, ex, 2.7 * U, 0.6 * U, 0.42 * U, soft=1.0), [226, 212, 186], 1.0)
+                col = blend(col, ellipse_mask(w, h, ex, 2.75 * U, 0.26 * U, 0.26 * U, soft=0.8), [26, 14, 8], 1.0)
+            # alis tulang
+            col = blend(col, line_mask(w, h, 0.5 * U, 1.1 * U, w - 0.5 * U, 1.1 * U, 0.9 * U), BONE * 0.85, 0.6)
+            # mulut raksasa: gusi lalu deretan gigi sampai bawah
+            col = teeth_row(col, 5.0 * U, h, x0=0.3 * U, x1=w - 0.3 * U, tooth=1.3)
+            return ao(col, edge=1.3 * U)
+        if face in ("left", "right"):
+            col = muscle(w, h, angle=15 if face == "left" else -15, bundle=7)
+            col = teeth_row(col, 5.0 * U, h, x0=0 if face == "left" else w * 0.35,
+                            x1=w * 0.65 if face == "left" else w, tooth=1.3)
+            return ao(col, edge=1.3 * U)
+        if face == "bottom":
+            col = np.full((h, w, 3), [78, 16, 18], np.float32)
+            return blend(col, ellipse_mask(w, h, w / 2, h * 0.5, w * 0.42, h * 0.38, soft=8), [150, 52, 56], 0.85)
+        return ao(muscle(w, h, angle=0, bundle=8), edge=1.3 * U)
+
+    if part == "jaw":
+        if face == "front":
+            col = muscle(w, h, angle=0, bundle=5)
+            col = teeth_row(col, 0, 2.2 * U, x0=0.3 * U, x1=w - 0.3 * U, tooth=1.3, gum_top=False)
+            return ao(col, edge=0.8 * U)
+        if face in ("left", "right"):
+            col = muscle(w, h, angle=0, bundle=5)
+            col = teeth_row(col, 0, 2.2 * U, x0=0, x1=w, tooth=1.3, gum_top=False)
+            return ao(col, edge=0.8 * U)
+        if face == "top":
+            col = np.full((h, w, 3), [86, 20, 22], np.float32)
+            return blend(col, ellipse_mask(w, h, w / 2, h * 0.55, w * 0.38, h * 0.34, soft=6), [158, 58, 60], 0.85)
+        return ao(muscle(w, h, angle=90, bundle=6) * 0.8, edge=0.8 * U)
+
+    if part in ("arm", "fore", "thigh", "shin"):
+        col = muscle(w, h, angle=0, bundle=6)
+        if face == "front" and part in ("arm", "thigh"):
+            col = blend(col, ellipse_mask(w, h, w / 2, h * 0.42, w * 0.34, h * 0.3, soft=10), HIGH, 0.25)
+        if face == "back" and part == "shin":
+            col = blend(col, line_mask(w, h, w / 2, h * 0.45, w / 2, h, 0.9 * U), SINEW, 0.7)
+        if part in ("fore", "shin") and face == "front":
+            col = blend(col, line_mask(w, h, w / 2, 0, w / 2, h, 0.8 * U), BONE * 0.9, 0.6)
+        col = sinew_band(col, h - 1.3 * U, h)
+        return ao(col, edge=1.0 * U)
+
+    if part in ("hand", "foot"):
+        col = muscle(w, h, angle=0, bundle=4, fiber=2.0)
+        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+        if face in ("top", "bottom") and part == "foot":
+            col = col * (0.8 if face == "bottom" else 1.0)
+        if face == "front" or (part == "hand" and face in ("left", "right")):
+            seg = ((xx / (w / 4.0)) % 1.0)
+            claw = (yy > h - 1.1 * U)
+            col = np.where(((seg < 0.16) & (yy > h * 0.3))[..., None], (DARK * 0.55)[None, None, :], col)
+            col = np.where((claw & (seg >= 0.16))[..., None], (BONE * 0.9)[None, None, :], col)
+        return ao(col, edge=0.7 * U)
+
+    return ao(muscle(w, h))
+
+
+def rod_glow(part, face, w, h):
+    U = D
+    g = np.zeros((h, w, 3), np.float32)
+    if part == "head" and face == "front":
+        for ex in (w * 0.26, w * 0.74):
+            g = blend(g, ellipse_mask(w, h, ex, 2.7 * U, 1.1 * U, 0.8 * U, soft=4), [255, 140, 50], 0.5)
+            g = blend(g, ellipse_mask(w, h, ex, 2.7 * U, 0.62 * U, 0.44 * U, soft=1.0), [255, 238, 180], 1.0)
+        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32) + 0.5
+        pos = ((xx - 0.3 * U) / (1.3 * U)) % 1.0
+        gap = ((pos < 0.12) | (pos > 0.92)) & (yy >= 5.0 * U)
+        g = np.where(gap[..., None], np.array([205, 72, 16], np.float32)[None, None, :], g)
+    if part == "jaw" and face == "top":
+        g = blend(g, np.ones((h, w), np.float32), [130, 42, 10], 0.65)
+    if part == "head" and face == "bottom":
+        g = blend(g, np.ones((h, w), np.float32), [110, 34, 8], 0.5)
+    if (part in SPINE or part == "hips") and face == "back":
+        # celah membara di antara tulang punggung
+        xx = np.mgrid[0:h, 0:w][1].astype(np.float32)
+        band = np.clip(1 - np.abs(np.abs(xx - w / 2) - 2.0 * U) / (0.35 * U), 0, 1)
+        g = blend(g, band, [210, 70, 20], 0.6)
+    return g
+
+
+def build_rodreis():
+    check_rod_layout()
+    n = ROD_TEX * D
+    tex = np.zeros((n, n, 4), np.float32)
+    glow = np.zeros((n, n, 4), np.float32)
+    for part, (u, v, w, h, d) in ROD_BOXES.items():
+        for face, (fu, fv, fw, fh) in face_rects(u, v, w, h, d).items():
+            pw, ph = int(fw * D), int(fh * D)
+            if pw <= 0 or ph <= 0:
+                continue
+            col = rod_face(part, face, pw, ph)
+            col = col * (0.96 + 0.08 * RNG.random()) + (RNG.random((ph, pw, 1)) - 0.5) * 6
+            x0, y0 = int(fu * D), int(fv * D)
+            tex[y0:y0 + ph, x0:x0 + pw, :3] = col
+            tex[y0:y0 + ph, x0:x0 + pw, 3] = 255
+            glow[y0:y0 + ph, x0:x0 + pw, :3] = rod_glow(part, face, pw, ph)
+            glow[y0:y0 + ph, x0:x0 + pw, 3] = 255
+    out = Image.fromarray(np.clip(tex, 0, 255).astype(np.uint8), "RGBA")
+    rgb = out.convert("RGB").filter(ImageFilter.UnsharpMask(radius=1.2, percent=55, threshold=2))
+    out = Image.merge("RGBA", (*rgb.split(), out.split()[3]))
+    os.makedirs(os.path.join(ASSETS, "entity"), exist_ok=True)
+    out.save(os.path.join(ASSETS, "entity", "titan_rodreis.png"), optimize=True)
+    Image.fromarray(np.clip(glow, 0, 255).astype(np.uint8), "RGBA").save(
+        os.path.join(ASSETS, "entity", "titan_rodreis_glow.png"), optimize=True)
+
+    # ikon pemanggil: kristal tulang keunguan
+    img = np.zeros((16, 16, 4), np.uint8)
+    yy, xx = np.mgrid[0:16, 0:16].astype(np.float32) + 0.5
+    gem = (np.abs(xx - 8) / 5.0 + np.abs(yy - 8) / 6.8) <= 1.0
+    col = np.zeros((16, 16, 3), np.float32)
+    col[:] = (74, 36, 58)
+    col[xx < 8] = (112, 52, 80)
+    col[(xx < 8) & (yy < 7)] = (170, 96, 126)
+    col[(xx >= 8) & (yy < 7)] = (126, 60, 92)
+    col[(yy > 11)] = (48, 20, 36)
+    img[gem, :3] = col[gem].astype(np.uint8)
+    img[gem, 3] = 255
+    for (px, py) in ((5, 4), (6, 4), (5, 5)):
+        img[py, px] = (236, 214, 220, 255)
+    for (px, py) in ((9, 9), (7, 11), (10, 7)):
+        img[py, px] = (232, 226, 198, 255)
+    img = outline(img, (26, 12, 22, 255))
+    Image.fromarray(img, "RGBA").save(os.path.join(ASSETS, "items", "rodreis_spawner.png"))
+
+
+if __name__ == "__main__":
+    _main()
