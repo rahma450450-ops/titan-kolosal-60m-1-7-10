@@ -1,0 +1,42 @@
+package com.titan.kolosal;
+
+import java.io.File;
+
+import net.minecraftforge.common.config.Configuration;
+
+public class TitanConfig {
+    public static float titanHealth = 3000F;
+    public static float shifterHealth = 1500F;
+    public static float titanAttackDamage = 30F;
+    public static float explosionDamage = 40F;
+    public static float explosionRadius = 20F;
+    public static int craterRadius = 7;
+    public static boolean explosionLightning = true;
+    public static boolean trampleBlocks = true;
+    public static float particleAmount = 1.0F;
+    public static double walkSpeed = 0.32D;
+    public static double shifterSpeed = 0.45D;
+
+    public static void load(File file) {
+        Configuration c = new Configuration(file);
+        c.load();
+        String g = "titan";
+        titanHealth = (float) c.get(g, "titanHealth", 3000.0D, "HP titan liar").getDouble(3000.0D);
+        shifterHealth = (float) c.get(g, "shifterHealth", 1500.0D, "HP titan saat pemain berubah").getDouble(1500.0D);
+        titanAttackDamage = (float) c.get(g, "attackDamage", 30.0D, "Damage ayunan tangan titan").getDouble(30.0D);
+        walkSpeed = c.get(g, "walkSpeed", 0.32D, "Kecepatan jalan titan liar (blok/tick)").getDouble(0.32D);
+        shifterSpeed = c.get(g, "shifterSpeed", 0.45D, "Kecepatan jalan titan pemain (blok/tick)").getDouble(0.45D);
+        trampleBlocks = c.get(g, "trampleBlocks", true, "Injakan titan menghancurkan daun/tanaman/kaca/kayu (ikut gamerule mobGriefing)").getBoolean(true);
+
+        String x = "explosion";
+        explosionDamage = (float) c.get(x, "damage", 40.0D, "Damage ledakan transformasi di pusat").getDouble(40.0D);
+        explosionRadius = (float) c.get(x, "radius", 20.0D, "Radius damage ledakan transformasi").getDouble(20.0D);
+        craterRadius = c.get(x, "craterRadius", 7, "Radius kawah ledakan (0 = tanpa kawah). Ikut gamerule mobGriefing", 0, 16).getInt(7);
+        explosionLightning = c.get(x, "lightning", true, "Petir visual saat transformasi").getBoolean(true);
+
+        String p = "performance";
+        particleAmount = (float) c.get(p, "particleAmount", 1.0D, "Pengali jumlah partikel uap (0 = mati, 0.5 = hemat, 1 = normal, 2 = banyak)", 0.0D, 2.0D).getDouble(1.0D);
+
+        if (c.hasChanged()) c.save();
+    }
+}

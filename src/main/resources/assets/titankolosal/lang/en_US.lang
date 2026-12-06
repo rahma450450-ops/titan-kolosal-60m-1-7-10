@@ -1,0 +1,7 @@
+itemGroup.tabTitanKolosal=Colossal Titan 60M
+entity.titankolosal.TitanKolosal.name=Colossal Titan
+item.titanSpawner.name=Colossal Titan Summoning Crystal
+item.titanSerum.name=Colossal Titan Serum
+item.odmBlade.name=ODM Anti-Titan Blade
+death.attack.titanBlast=%1$s was blown apart by %2$s's transformation blast
+death.attack.titanSteam=%1$s was boiled by %2$s's scalding steam

@@ -1,0 +1,14 @@
+[
+{
+  "modid": "titankolosal",
+  "name": "Titan Kolosal 60M",
+  "description": "Titan Kolosal setinggi 60 meter. Ringan, texture HD, dan ledakan dahsyat saat transformasi. Bisa dipanggil sebagai titan liar atau kamu sendiri yang berubah jadi titan!",
+  "version": "${version}",
+  "mcversion": "${mcversion}",
+  "authorList": ["TitanKolosalDev"],
+  "credits": "",
+  "logoFile": "",
+  "screenshots": [],
+  "dependencies": []
+}
+]

@@ -1,0 +1,7 @@
+itemGroup.tabTitanKolosal=Titan Kolosal 60M
+entity.titankolosal.TitanKolosal.name=Titan Kolosal
+item.titanSpawner.name=Kristal Pemanggil Titan Kolosal
+item.titanSerum.name=Serum Titan Kolosal
+item.odmBlade.name=Pedang ODM Anti-Titan
+death.attack.titanBlast=%1$s hancur oleh ledakan transformasi %2$s
+death.attack.titanSteam=%1$s terebus uap panas %2$s
