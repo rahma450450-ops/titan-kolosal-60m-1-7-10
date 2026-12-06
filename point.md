@@ -104,3 +104,12 @@ Lambat = dramatis DAN ringan (kerusakan tersebar ke ratusan tick, bukan sekaligu
 - Entity `EntityNukePrimed` (hitung mundur) dan `EntityNukeBlast` (otak semua efek)
 - Command `/nuklir [radius]`
 - Config: kecepatan km/jam, radius, kawah, EMP, fallout, jumlah partikel, budget blok/tick
+
+## Status addon nuklir
+- [x] Kode + aset selesai, build GitHub Actions SUKSES (run 47646357596)
+- Error yang sempat muncul: `canBeAttackedWithItem` tidak ada di Entity 1.7.10 -> dihapus
+- Bug yang ketangkap sebelum build: pack jarak cuma 14 bit (maks 255 blok), radius EMP bisa 480 -> dinaikkan 20 bit
+- Bug yang ketangkap sebelum build: detonator awalnya scan 1,6 juta blok -> diganti TileEntity penanda
+- [ ] User tes in-game: cek FPS/TPS saat meledak, apakah 8 km/jam kecepatannya pas,
+      radius 70 cukup besar atau mau dinaikkan, EMP perlu nambah blok mod lain atau tidak
+- Download JAR: https://github.com/rahma450450-ops/titan-kolosal-60m-1-7-10/actions (artifact TitanKolosal60M-1.7.10-JAR)

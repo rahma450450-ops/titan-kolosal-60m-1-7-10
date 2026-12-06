@@ -47,3 +47,51 @@ artifact **TitanKolosal60M-1.7.10-JAR**, lalu taruh di folder `mods`.
 
 Build lokal: JDK 8 + Gradle 5.6.4 → `gradle build` (hasil di `build/libs/`).
 Texture dibuat oleh `tools/generate_assets.py` (hasilnya sudah ada di repo, build tidak butuh Python).
+
+---
+
+# Addon Nuklir (modid: `nuklir`)
+
+Mod kedua di dalam JAR yang sama. Bisa dipakai tanpa ada hubungannya dengan Titan Kolosal.
+
+## Urutan ledakan
+1. **Kilatan + bola api raksasa** — bola membara mekar cepat sampai radius 22, semua di dalamnya menguap.
+2. **Radiasi panas** — semua makhluk yang punya garis pandang langsung ke titik ledak langsung terbakar,
+   damage berkurang sesuai jarak. Yang berlindung di balik blok selamat dari tahap ini.
+3. **Gelombang kejut (EMP)** — kubah transparan menyebar 8x lebih cepat sampai 2,5x radius ledakan,
+   merusak semua elektronik: redstone, repeater, comparator, piston, hopper, dispenser, rel, tuas, lampu.
+   Mesin dari mod lain bisa ditambahkan lewat config.
+4. **Gelombang api 8 km/jam** — front api merayap keluar dan meratakan semua yang dilewatinya.
+   Makin jauh makin lemah: dekat pusat semua hancur, di tepi cuma daun, kaca, dan tanaman.
+   Meninggalkan kawah, tanah gosong, dan api.
+5. **Awan jamur** — batang asap naik dan tersedot ke tengah, topinya menggulung keluar di puncak.
+6. **Radiasi sisa** — zona fallout 5 menit: damage tembus armor + mual, lemas, lapar, wither.
+
+## Kenapa tidak lag
+Radius 70 itu 4,2 juta blok. Kalau diproses sekaligus, server pasti berhenti. Jadi:
+- Kerusakan disapu **per kolom**, tiap kolom (x,z) diproses **tepat sekali** saat gelombang melewatinya.
+  Total kerja = jumlah kolom (±15.400), bukan volume.
+- Urutan kolom di-sort **sekali saja** waktu meledak, tiap tick tinggal maju pointer.
+- Ada **batas blok per tick** (default 6000), jadi server tidak pernah berhenti walau radius dibesarkan.
+- Kolom di chunk yang belum dimuat dilewati — nuklir tidak memaksa dunia ter-load.
+- EMP jalan per chunk dan melewati chunk-section kosong.
+- Partikel digambar dalam satu batch dan ikut setting partikel Minecraft.
+
+Karena gelombangnya lambat (8 km/jam = 0,111 blok/tick), radius 70 butuh ~31 detik — dramatis sekaligus ringan.
+
+## Isi
+| Benda | Cara pakai |
+|---|---|
+| **Bom Nuklir** (blok) | Nyalakan dengan redstone, flint & steel, atau detonator. Sumbu 5 detik. |
+| **Detonator Jarak Jauh** | Klik kanan: nyalakan semua bom nuklir dalam 64 blok sekaligus. |
+| `/nuklir [radius]` | Langsung meledak di tempatmu. |
+| `/nuklir bom [detik]` | Jatuhkan bom yang sedang menghitung mundur. |
+
+Resep: **Bom** = 4 TNT di sudut, 4 Redstone di sisi, 1 Gold Block di tengah.
+**Detonator** = Redstone (kiri atas), Iron–Redstone–Iron, Iron–Stone Button–Iron.
+
+## Config (`config/nuklir.cfg`)
+`waveSpeedKmh` (default 8), `destroyRadius`, `fireballRadius`, `craterRadius`/`craterDepth`,
+`empRadiusMultiplier`/`speedMultiplier`/`extraBlocks`, `thermalMultiplier`, `falloutSeconds`,
+`maxBlockOpsPerTick`, `particleAmount`, `screenFlash`, `destroyBlocks`.
+Kerusakan blok ikut gamerule `mobGriefing`.
