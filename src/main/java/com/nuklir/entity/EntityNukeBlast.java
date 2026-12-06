@@ -125,11 +125,6 @@ public class EntityNukeBlast extends Entity {
         return false;
     }
 
-    @Override
-    public boolean canBeAttackedWithItem() {
-        return false;
-    }
-
     // ------------------------------------------------------------------ tick
 
     @Override
