@@ -57,3 +57,50 @@ WASD jalan | klik kiri pukul | klik kanan uap panas | Shift keluar (titan mengua
 - [x] Push & build GitHub Actions SUKSES (run 47621382281). Sempat gagal 1x: getFlag/setFlag bentrok dengan Entity → diganti getTitanFlag/setTitanFlag
 - [ ] Download JAR: https://github.com/rahma450450-ops/titan-kolosal-60m-1-7-10/actions/runs/47621382281 (bagian Artifacts) → artifact `TitanKolosal60M-1.7.10-JAR`
 - [ ] User tes in-game, kasih feedback (kecepatan, damage, ukuran ledakan, dll)
+
+---
+
+# Addon Nuklir 1.7.10 (mod kedua, satu JAR)
+
+## Permintaan user
+Urutan efek yang diminta:
+1. **Bola api raksasa**
+2. **Gelombang kejut** yang mematikan elektronik (EMP)
+3. **Gelombang api** yang menghancurkan apa pun yang dilewati, kecepatan **8 km/jam**
+4. **Awan jamur**
+5. **Radiasi panas**
+
+## Konversi kecepatan
+8 km/jam = 2,222 m/detik = **0,111 blok/tick**. Radius 70 blok ditempuh ~31 detik.
+Lambat = dramatis DAN ringan (kerusakan tersebar ke ratusan tick, bukan sekaligus).
+
+## Kunci supaya RINGAN (masalah utama mod nuklir = lag saat meledak)
+- Radius 70 = 4,2 juta blok kalau diproses sebagai bola. Tidak mungkin sekaligus.
+- **Solusi: sapuan per kolom.** Tiap kolom (x,z) diproses **tepat sekali** saat gelombang
+  melewatinya, langsung dari atas ke bawah. Total kerja = jumlah kolom (±15.400), bukan volume.
+- Urutan kolom di-**sort sekali** saat meledak (key = jarak di bit atas → `Arrays.sort`),
+  tiap tick tinggal maju pointer. Tanpa scan ulang area.
+- **Budget blok per tick** (default 6000) → server tidak pernah nge-freeze walau radius besar.
+- Pakai `world.setBlock(...,2)` = kirim ke client tanpa neighbor update (Forge membatch
+  jadi multi-block-change / full chunk packet otomatis).
+- Kolom di chunk yang belum dimuat dilewati (nuklir tidak memaksa load chunk).
+- EMP jalan **per chunk** (bukan per blok), lewati chunk-section kosong.
+- Partikel: sistem batch sendiri (`NukeFX`), 1 draw call, ikut setting partikel Minecraft.
+
+## Desain efek
+| Fase | Isi |
+|---|---|
+| Kilatan | layar putih + suara, jarak jauh |
+| Bola api | bola additive membesar cepat (2,5 blok/tick) sampai radius 22, menguapkan semua |
+| Radiasi panas | semua entity dalam garis pandang terbakar + damage 1/d² |
+| Gelombang kejut / EMP | kubah transparan, jalan 8x lebih cepat, radius 2,5x, merusak redstone/mesin |
+| Gelombang api | front 8 km/jam, meratakan yang dilewati, kawah di tengah, api tersisa |
+| Awan jamur | batang naik + topi torus menggulung, dari partikel |
+| Fallout | zona radiasi 5 menit: damage tembus armor + wither/lemas/mual |
+
+## Isi mod
+- Block **Bom Nuklir** (redstone / flint & steel / detonator, dengan sumbu mundur)
+- Item **Detonator** (ledakkan semua bom dalam 64 blok)
+- Entity `EntityNukePrimed` (hitung mundur) dan `EntityNukeBlast` (otak semua efek)
+- Command `/nuklir [radius]`
+- Config: kecepatan km/jam, radius, kawah, EMP, fallout, jumlah partikel, budget blok/tick

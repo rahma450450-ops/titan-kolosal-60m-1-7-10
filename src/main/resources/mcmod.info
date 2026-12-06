@@ -10,5 +10,17 @@
   "logoFile": "",
   "screenshots": [],
   "dependencies": []
+},
+{
+  "modid": "nuklir",
+  "name": "Nuklir",
+  "description": "Addon nuklir: bola api raksasa, gelombang kejut EMP, gelombang api 8 km/jam yang meratakan apa pun yang dilewati, awan jamur, dan radiasi panas.",
+  "version": "1.0.0",
+  "mcversion": "${mcversion}",
+  "authorList": ["TitanKolosalDev"],
+  "credits": "",
+  "logoFile": "",
+  "screenshots": [],
+  "dependencies": []
 }
 ]

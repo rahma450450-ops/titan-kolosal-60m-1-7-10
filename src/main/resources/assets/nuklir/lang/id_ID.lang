@@ -1,0 +1,6 @@
+itemGroup.tabNuklir=Nuklir
+tile.nukeBomb.name=Bom Nuklir
+item.detonator.name=Detonator Jarak Jauh
+death.attack.nuklirLedakan=%1$s menguap kena ledakan nuklir
+death.attack.nuklirPanas=%1$s hangus kena radiasi panas
+death.attack.nuklirRadiasi=%1$s mati keracunan radiasi

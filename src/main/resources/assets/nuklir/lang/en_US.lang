@@ -1,0 +1,6 @@
+itemGroup.tabNuklir=Nuclear
+tile.nukeBomb.name=Nuclear Bomb
+item.detonator.name=Remote Detonator
+death.attack.nuklirLedakan=%1$s was vaporised by the nuclear blast
+death.attack.nuklirPanas=%1$s was incinerated by the thermal flash
+death.attack.nuklirRadiasi=%1$s died of radiation sickness
