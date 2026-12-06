@@ -206,3 +206,16 @@ File baru:
 https://github.com/rahma450450-ops/titan-kolosal-60m-1-7-10/actions
 -> run terbaru -> artifact **TitanKolosal60M-1.7.10-JAR**
 Satu JAR berisi 2 mod: `titankolosal` (Titan Kolosal 60 m + Titan Rod Reis) dan `nuklir`.
+
+---
+
+# Update 4 — Nuke 3 km + visual tebal, Rod Reis melayang, langkah titan getar + uap panas
+
+Permintaan user (verbatim):
+> perbaiki nuke harus tebal visual nya jarak ledakan 3km
+> Perbaiki titan rodreis mya melayang
+> Setiap lamgkah titan ads getaran dan asap panas contoh Rodreis panas jika mendekat
+
+(Catatan: user memanggil skill `unreal-skill`, tapi itu skill Unreal Engine dan tidak cocok di sini. Permintaannya dikerjakan langsung di mod.)
+
+## Status: SEDANG DIKERJAKAN

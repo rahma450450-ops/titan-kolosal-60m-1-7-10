@@ -39,6 +39,25 @@ public class ClientProxy extends CommonProxy {
         return TitanFX.RAND;
     }
 
+    /** Uap panas: putih kekuningan, naik cepat, sesekali bara kecil menyala di intinya. */
+    private static void hotSteam(double x, double y, double z, double mx, double my, double mz, float size, int life) {
+        Random r = rand();
+        float c = 0.88F + r.nextFloat() * 0.12F;
+        TitanFX.spawn(x, y, z, mx, my, mz, size, size * 2.8F, life, c, c * 0.93F, c * 0.84F, 0.62F, 0.92F, 0.022F, false);
+        if (r.nextInt(3) == 0) {
+            TitanFX.spawn(x, y, z, mx * 0.5D, my * 0.7D, mz * 0.5D, size * 0.45F, size * 0.9F, life / 3,
+                    1.0F, 0.55F, 0.18F, 0.5F, 0.9F, 0.01F, true);
+        }
+    }
+
+    /** Getaran tiap langkah. Lebih lembut kalau kita sendiri yang jadi titannya. */
+    private static void stepShake(net.minecraft.entity.Entity titan, double x, double y, double z, float strength, double range) {
+        if (!TitanConfig.stepShake) return;
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getMinecraft();
+        if (mc.thePlayer != null && mc.thePlayer.ridingEntity == titan) strength *= 0.45F;
+        CameraShake.addAt(x, y, z, strength, range, 0.045F);
+    }
+
     /** Titik acak di permukaan salah satu bagian tubuh. */
     private static double[] randomBodyPoint(EntityTitanKolosal t) {
         AxisAlignedBB[] parts = t.getPartBoxes();
@@ -156,6 +175,16 @@ public class ClientProxy extends CommonProxy {
         case EntityTitanKolosal.EV_STOMP_L:
         case EntityTitanKolosal.EV_STOMP_R: {
             double[] f = t.getFootPos(id == EntityTitanKolosal.EV_STOMP_L);
+            stepShake(t, f[0], f[1], f[2], 0.42F, 150.0D);
+            // uap panas mengepul dari telapak kaki yang baru menghantam tanah
+            int hs = TitanFX.count(12.0F);
+            for (int i = 0; i < hs; i++) {
+                double a = r.nextDouble() * Math.PI * 2.0D;
+                double rr = 1.0D + r.nextDouble() * 3.5D;
+                hotSteam(f[0] + Math.cos(a) * rr, f[1] + 0.5D + r.nextDouble() * 3.0D, f[2] + Math.sin(a) * rr,
+                        Math.cos(a) * 0.12D, 0.32D + r.nextDouble() * 0.3D, Math.sin(a) * 0.12D,
+                        1.6F + r.nextFloat() * 1.4F, 40 + r.nextInt(25));
+            }
             int[] c = groundColor(t.worldObj, f[0], f[1], f[2]);
             int n = TitanFX.count(14.0F);
             for (int i = 0; i < n; i++) {
@@ -278,6 +307,19 @@ public class ClientProxy extends CommonProxy {
                     0.0D, 0.18D + r.nextDouble() * 0.18D, 0.0D, 2.2F + r.nextFloat() * 1.8F, 45 + r.nextInt(25));
         }
 
+        // udara di sekitar kulitnya mendidih: uap naik dari tanah di sekeliling badan
+        AxisAlignedBB body = t.bodyBounds();
+        double ring = Math.min(10.0D, TitanConfig.rodReisHeatRadius * 0.4D);
+        int hn = TitanFX.count(3.0F);
+        for (int i = 0; i < hn; i++) {
+            double x = body.minX - ring + r.nextDouble() * (body.maxX - body.minX + ring * 2.0D);
+            double z = body.minZ - ring + r.nextDouble() * (body.maxZ - body.minZ + ring * 2.0D);
+            int ix = MathHelper.floor_double(x), iz = MathHelper.floor_double(z);
+            if (!t.worldObj.blockExists(ix, 64, iz)) continue;
+            double gy = t.worldObj.getHeightValue(ix, iz);
+            hotSteam(x, gy + 0.3D, z, 0.0D, 0.22D + r.nextDouble() * 0.2D, 0.0D, 1.4F + r.nextFloat() * 1.2F, 35 + r.nextInt(20));
+        }
+
         // uap panas keluar dari mulut
         if (t.getJawOpen(0.0F) > 0.3F) {
             double[] m = t.getMouthPos();
@@ -295,6 +337,8 @@ public class ClientProxy extends CommonProxy {
     }
 
     @Override
+    private static boolean rodReisLeft;
+
     public void onRodReisEvent(EntityTitanRodReis t, byte id) {
         Random r = rand();
         if (id == EntityTitanRodReis.EV_SLAM) {
@@ -319,8 +363,20 @@ public class ClientProxy extends CommonProxy {
                         Math.cos(a) * 0.4D, 0.45D, Math.sin(a) * 0.4D, 4.0F + r.nextFloat() * 3.0F, 55 + r.nextInt(35));
             }
         } else if (id == EntityTitanRodReis.EV_DRAG) {
-            CameraShake.addAt(t.posX, t.posY, t.posZ, 0.12F, 90.0D, 0.05F);
+            // tiap tarikan = satu langkah tangan, bergantian kiri dan kanan
+            rodReisLeft = !rodReisLeft;
+            AxisAlignedBB arm = t.getPartBoxes()[rodReisLeft ? 8 : 7];
+            double hx = (arm.minX + arm.maxX) * 0.5D, hz = (arm.minZ + arm.maxZ) * 0.5D, hy = t.posY;
+            stepShake(t, hx, hy, hz, 0.36F, 170.0D);
             if (TitanFX.amount() <= 0.0F) return;
+            int hs = TitanFX.count(18.0F);
+            for (int i = 0; i < hs; i++) {
+                double a = r.nextDouble() * Math.PI * 2.0D;
+                double rr = 1.5D + r.nextDouble() * 6.0D;
+                hotSteam(hx + Math.cos(a) * rr, hy + 0.5D + r.nextDouble() * 4.0D, hz + Math.sin(a) * rr,
+                        Math.cos(a) * 0.15D, 0.35D + r.nextDouble() * 0.35D, Math.sin(a) * 0.15D,
+                        2.2F + r.nextFloat() * 2.0F, 45 + r.nextInt(30));
+            }
             int[] c = groundColor(t.worldObj, t.posX, t.posY, t.posZ);
             int n = TitanFX.count(16.0F);
             double yaw = Math.toRadians(t.renderYawOffset);

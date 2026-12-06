@@ -30,6 +30,7 @@ import net.minecraft.util.DamageSource;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
+import net.minecraftforge.common.util.ForgeDirection;
 
 /**
  * Titan Rod Reis: raksasa yang merangkak.
@@ -292,6 +293,75 @@ public class EntityTitanRodReis extends EntityCreature implements IBossDisplayDa
 
         // selalu beruap; lebih deras kalau terluka
         setTitanFlag(FLAG_STEAM, this.getHealth() < this.getMaxHealth() * 0.7F || this.phase != 0);
+
+        if (this.ticksExisted % 10 == 0) radiateHeat();
+        if (this.ticksExisted % 20 == 5) igniteAround();
+    }
+
+    // ------------------------------------------------------------------ panas tubuh
+
+    /** Jarak terdekat dari sebuah titik ke kulit titan (0 kalau di dalam badan). */
+    public double distanceToBody(double x, double y, double z) {
+        double best = Double.MAX_VALUE;
+        for (AxisAlignedBB b : getPartBoxes()) {
+            double d = distToBox(b, x, y, z);
+            if (d < best) best = d;
+        }
+        return best;
+    }
+
+    /** Kotak yang memuat seluruh badan. */
+    public AxisAlignedBB bodyBounds() {
+        AxisAlignedBB[] p = getPartBoxes();
+        double x0 = p[0].minX, y0 = p[0].minY, z0 = p[0].minZ, x1 = p[0].maxX, y1 = p[0].maxY, z1 = p[0].maxZ;
+        for (AxisAlignedBB b : p) {
+            x0 = Math.min(x0, b.minX); y0 = Math.min(y0, b.minY); z0 = Math.min(z0, b.minZ);
+            x1 = Math.max(x1, b.maxX); y1 = Math.max(y1, b.maxY); z1 = Math.max(z1, b.maxZ);
+        }
+        return AxisAlignedBB.getBoundingBox(x0, y0, z0, x1, y1, z1);
+    }
+
+    /**
+     * Rod Reis panas seperti tungku: makin dekat ke kulitnya makin sakit, dan di jarak
+     * dekat ikut terbakar. Dua kali per detik, cuma entity di sekitar badan yang dicek.
+     */
+    private void radiateHeat() {
+        double hr = TitanConfig.rodReisHeatRadius;
+        if (hr <= 0.0D || TitanConfig.rodReisHeatDamage <= 0.0F) return;
+        AxisAlignedBB area = bodyBounds().expand(hr, hr, hr);
+        List<?> list = this.worldObj.getEntitiesWithinAABBExcludingEntity(this, area);
+        for (Object o : list) {
+            if (!(o instanceof EntityLivingBase) || o instanceof ITitanBody) continue;
+            EntityLivingBase t = (EntityLivingBase) o;
+            if (t instanceof EntityPlayer && ((EntityPlayer) t).capabilities.disableDamage) continue;
+            double d = distanceToBody(t.posX, t.boundingBox.minY + t.height * 0.5D, t.posZ);
+            if (d > hr) continue;
+            float f = (float) (1.0D - d / hr);
+            // dua kali per detik -> setengah damage per detik tiap kali
+            float dmg = 0.5F + TitanConfig.rodReisHeatDamage * 0.5F * f * f;
+            t.attackEntityFrom(TitanKolosalMod.DMG_HEAT, dmg);
+            if (f > 0.4F) t.setFire(2 + (int) (6.0F * f));
+        }
+    }
+
+    /** Daun, kayu, dan rumput di dekat kulitnya terbakar. Dijatah: 14 percobaan per detik. */
+    private void igniteAround() {
+        if (!TitanConfig.rodReisIgnite || TitanConfig.rodReisHeatRadius <= 0.0D) return;
+        if (!this.worldObj.getGameRules().getGameRuleBooleanValue("mobGriefing")) return;
+        AxisAlignedBB b = bodyBounds();
+        double reach = Math.min(10.0D, TitanConfig.rodReisHeatRadius * 0.4D);
+        for (int i = 0; i < 14; i++) {
+            int x = MathHelper.floor_double(b.minX - reach + this.rand.nextDouble() * (b.maxX - b.minX + reach * 2.0D));
+            int z = MathHelper.floor_double(b.minZ - reach + this.rand.nextDouble() * (b.maxZ - b.minZ + reach * 2.0D));
+            if (!this.worldObj.blockExists(x, 64, z)) continue;
+            int y = this.worldObj.getHeightValue(x, z);
+            if (y <= 1 || y >= 255) continue;
+            Block below = this.worldObj.getBlock(x, y - 1, z);
+            if (this.worldObj.getBlock(x, y, z) != Blocks.air) continue;
+            if (below != Blocks.grass && !below.isFlammable(this.worldObj, x, y - 1, z, ForgeDirection.UP)) continue;
+            if (distanceToBody(x + 0.5D, y, z + 0.5D) > reach) continue;
+            this.worldObj.setBlock(x, y, z, Blocks.fire, 0, 3);
+        }
     }
 
     private void updateStandPhase() {

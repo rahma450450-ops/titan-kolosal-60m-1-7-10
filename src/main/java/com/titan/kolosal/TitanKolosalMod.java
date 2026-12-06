@@ -49,6 +49,9 @@ public class TitanKolosalMod {
     public static Item itemOdmBlade;
     public static Item itemRodReisSpawner;
 
+    /** Panas tubuh Rod Reis. Damage api, jadi Potion Fire Resistance melindungi. */
+    public static final net.minecraft.util.DamageSource DMG_HEAT =
+            new net.minecraft.util.DamageSource("titanHeat").setFireDamage();
     public static final Item.ToolMaterial MATERIAL_ODM = EnumHelper.addToolMaterial("TK_ULTRACARBON", 3, 1800, 10.0F, 5.0F, 18);
 
     public static final CreativeTabs TAB_TITAN = new CreativeTabs("tabTitanKolosal") {

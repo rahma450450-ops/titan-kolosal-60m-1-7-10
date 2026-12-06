@@ -21,6 +21,10 @@ public class TitanConfig {
     public static double rodReisSpeed = 0.22D;
     public static double rodReisSlamRadius = 30D;
     public static int rodReisStandCooldown = 420;
+    public static double rodReisHeatRadius = 24.0D;
+    public static float rodReisHeatDamage = 5.0F;
+    public static boolean rodReisIgnite = true;
+    public static boolean stepShake = true;
 
     public static void load(File file) {
         Configuration c = new Configuration(file);
@@ -41,6 +45,13 @@ public class TitanConfig {
                 "Radius hantaman badan saat dia berdiri 120 m lalu menjatuhkan diri.", 4.0D, 90.0D).getDouble(30.0D);
         rodReisStandCooldown = c.get(rr, "standCooldownTicks", 420,
                 "Jeda sebelum dia berdiri lagi (tick, 20 = 1 detik).", 40, 12000).getInt(420);
+        rodReisHeatRadius = c.get(rr, "heatRadius", 24.0D,
+                "Jarak panas tubuh Rod Reis terasa (blok dari kulitnya). Makin dekat makin panas. 0 = mati.",
+                0.0D, 96.0D).getDouble(24.0D);
+        rodReisHeatDamage = (float) c.get(rr, "heatDamage", 5.0D,
+                "Damage panas per detik saat menempel di kulitnya (berkurang menurut jarak).", 0.0D, 100.0D).getDouble(5.0D);
+        rodReisIgnite = c.get(rr, "igniteBlocks", true,
+                "Panasnya membakar daun/kayu/rumput di sekitar badannya (ikut gamerule mobGriefing).").getBoolean(true);
 
         String x = "explosion";
         explosionDamage = (float) c.get(x, "damage", 40.0D, "Damage ledakan transformasi di pusat").getDouble(40.0D);
@@ -49,6 +60,7 @@ public class TitanConfig {
         explosionLightning = c.get(x, "lightning", true, "Petir visual saat transformasi").getBoolean(true);
 
         String p = "performance";
+        stepShake = c.get(p, "stepShake", true, "Getaran kamera tiap langkah titan.").getBoolean(true);
         particleAmount = (float) c.get(p, "particleAmount", 1.0D, "Pengali jumlah partikel uap (0 = mati, 0.5 = hemat, 1 = normal, 2 = banyak)", 0.0D, 2.0D).getDouble(1.0D);
 
         if (c.hasChanged()) c.save();

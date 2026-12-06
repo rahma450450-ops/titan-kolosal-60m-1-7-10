@@ -37,6 +37,10 @@ public class RenderTitanRodReis extends RenderLiving {
     @Override
     protected void preRenderCallback(EntityLivingBase e, float pt) {
         GL11.glScalef(BASE_SCALE, BASE_SCALE, BASE_SCALE);
+        // RenderLiving selalu menggeser model naik 24 px (model vanilla menapak di y=24).
+        // Model Rod Reis menapak di y=0, jadi geseran itu dibatalkan di sini. Tanpa ini
+        // geserannya ikut terskala 16x dan titan melayang ~24 blok di atas tanah.
+        GL11.glTranslatef(0.0F, 1.5078125F, 0.0F);
     }
 
     @Override
