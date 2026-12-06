@@ -54,6 +54,6 @@ WASD jalan | klik kiri pukul | klik kanan uap panas | Shift keluar (titan mengua
 
 ## Status
 - [x] Tulis source Java + aset (texture dicek lewat preview 3D)
-- [ ] Push & cek hasil build GitHub Actions — GAGAL 403: Claude GitHub App belum terpasang di repo. Alternatif: upload ZIP `TitanKolosal60M-v2-source.zip` manual ke GitHub
-- [ ] Download JAR dari tab Actions → artifact `TitanKolosal60M-1.7.10-JAR`
+- [x] Push & build GitHub Actions SUKSES (run 47621382281). Sempat gagal 1x: getFlag/setFlag bentrok dengan Entity → diganti getTitanFlag/setTitanFlag
+- [ ] Download JAR: https://github.com/rahma450450-ops/titan-kolosal-60m-1-7-10/actions/runs/47621382281 (bagian Artifacts) → artifact `TitanKolosal60M-1.7.10-JAR`
 - [ ] User tes in-game, kasih feedback (kecepatan, damage, ukuran ledakan, dll)
