@@ -342,5 +342,7 @@ Kunci config lama (`radiusKehancuranBlok`, `kawahPersenRadius`, `kawahKedalamanB
   dinyalakan dari jauh tidak membeku. Ledakan dibuat dulu (pegang tiket sendiri) baru tiket bom dilepas.
 
 ## Status update 5
-- [ ] Build
-- [ ] User tes in-game
+- [x] Build SUKSES (Actions run 47739240458, commit 163603a)
+  Download: https://github.com/rahma450450-ops/titan-kolosal-60m-1-7-10/actions/runs/47739240458 -> bagian Artifacts (login GitHub dulu)
+- [ ] User tes in-game (belum dites di game sungguhan)
+- Bisa diatur di config/nuklir.cfg: `radiusLedakanBlok`, `tinggiAwanJamurBlok`, `lubangPersenRadius`, `lubangKedalamanBlok`, `jangkauanDetonatorBlok`
