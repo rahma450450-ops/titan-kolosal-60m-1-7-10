@@ -21,7 +21,7 @@ public class PacketNukeState implements IMessage {
     public double x, y, z;
     public int age;
     public float wave, waveSpeed, emp, empSpeed, empMax;
-    public int destroyR, fireR;
+    public int destroyR, fireR, cloudH;
     public int flags;
 
     public PacketNukeState() {
@@ -41,6 +41,7 @@ public class PacketNukeState implements IMessage {
         b.writeFloat(this.empMax);
         b.writeShort(this.destroyR);
         b.writeShort(this.fireR);
+        b.writeShort(this.cloudH);
         b.writeByte(this.flags);
     }
 
@@ -58,6 +59,7 @@ public class PacketNukeState implements IMessage {
         this.empMax = b.readFloat();
         this.destroyR = b.readShort();
         this.fireR = b.readShort();
+        this.cloudH = b.readShort();
         this.flags = b.readByte();
     }
 

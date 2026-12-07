@@ -59,7 +59,7 @@ public final class NukeRender {
 
     private static void render(Minecraft mc, ClientNuke n, double x, double y, double z, float pt) {
         float age = n.age + pt;
-        int fireR = n.fireR;
+        int fireR = n.visFire();
         float speed = (float) NuklirConfig.fireballSpeed;
         float sq = n.sq();
         int hold = n.fireballHold();

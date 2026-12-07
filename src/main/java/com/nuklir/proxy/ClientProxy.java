@@ -87,7 +87,8 @@ public class ClientProxy extends CommonProxy {
         if (w == null || view == null) return;
         Random r = rand();
         int age = n.age;
-        int fireR = n.fireR;
+        int fireR = n.cloudR(); // ukuran awan jamur
+        int fb = n.visFire();    // ukuran bola api
         int destR = n.destroyR;
         float wave = n.wave;
         float q = n.sq();
@@ -104,7 +105,7 @@ public class ClientProxy extends CommonProxy {
         // --- dentuman + gelombang tekanan: datang telat sesuai kecepatan suara (3 km = ~9 detik)
         if (!n.boomPlayed && age >= dist3 / EntityNukeBlast.SOUND_BLOCKS_PER_TICK) {
             n.boomPlayed = true;
-            double hear = Math.max(800.0D, destR * 4.0D);
+            double hear = Math.max(5000.0D, destR * 4.0D);
             if (dist3 < hear) {
                 float f = (float) (1.0D - dist3 / hear);
                 w.playSound(view.posX, view.posY, view.posZ, "random.explode", 0.45F + 0.55F * f, 0.16F + 0.14F * f, false);
@@ -140,17 +141,17 @@ public class ClientProxy extends CommonProxy {
 
         // --- 1. bola api: gumpalan menyala yang menggelembung
         if (age < 70 * q) {
-            float grow = Math.min(1.0F, age / (float) Math.max(1, (int) (fireR / NuklirConfig.fireballSpeed)));
+            float grow = Math.min(1.0F, age / (float) Math.max(1, (int) (fb / NuklirConfig.fireballSpeed)));
             int cnt = NukeFX.count(age < 6 ? 48.0F : 14.0F / q);
             for (int i = 0; i < cnt; i++) {
                 double a = r.nextDouble() * Math.PI * 2.0D;
                 double b = Math.acos(2.0D * r.nextDouble() - 1.0D);
-                double rad = fireR * grow * (0.55D + r.nextDouble() * 0.55D);
+                double rad = fb * grow * (0.55D + r.nextDouble() * 0.55D);
                 double px = Math.sin(b) * Math.cos(a), py = Math.cos(b) * 0.8D, pz = Math.sin(b) * Math.sin(a);
                 float hot = r.nextFloat();
-                NukeFX.spawn(n.x + px * rad, n.y + fireR * 0.5D + py * rad, n.z + pz * rad,
+                NukeFX.spawn(n.x + px * rad, n.y + fb * 0.5D + py * rad, n.z + pz * rad,
                         px * 0.35D * q, (0.25D + py * 0.25D) * q, pz * 0.35D * q,
-                        fireR * 0.30F, fireR * 0.70F, (int) ((30 + r.nextInt(20)) * q),
+                        fb * 0.30F, fb * 0.70F, (int) ((30 + r.nextInt(20)) * q),
                         1.0F, 0.88F, 0.55F, 1.0F, 0.32F + hot * 0.2F, 0.06F,
                         0.9F, 0.9F, 0.012F * q, true);
             }
@@ -215,7 +216,7 @@ public class ClientProxy extends CommonProxy {
         // --- 4. base surge: rok debu tebal yang menggelinding keluar di kaki batang jamur
         if (age > 8 && age < rise * 1.6F) {
             boolean young = age < rise;
-            double surgeR = Math.min(destR * 0.4D, fireR * (0.8D + 2.6D * Math.min(1.0D, age / (rise * 0.8D))));
+            double surgeR = fireR * (0.8D + 2.6D * Math.min(1.0D, age / (rise * 0.8D)));
             int cnt = NukeFX.count((young ? 3.0F : 1.0F) / q);
             for (int i = 0; i < cnt; i++) {
                 double a = r.nextDouble() * Math.PI * 2.0D;

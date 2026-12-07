@@ -299,3 +299,48 @@ https://github.com/rahma450450-ops/titan-kolosal-60m-1-7-10/actions/runs/4771290
 - Kerusakan blok hanya di chunk yang dimuat. Visual (awan, dinding api) tetap kelihatan sampai ~9 km.
 - Gelombang api 8 km/jam -> ke tepi 3 km butuh ~22 menit (sesuai permintaan awal). Bisa dinaikkan di `waveSpeedKmh`.
 - Belum ada yang dites di game sungguhan; build lolos kompilasi, bentuk awan dicek lewat simulasi.
+
+
+---
+
+# Update 5 — Nuke 100 m berlubang, awan jamur 800 m, detonator jangkauan sangat jauh
+
+Permintaan user (verbatim):
+> Jelek nuklir mya aku mau liat awan jamur malah terlalu tinggi sama ledakan di kurangi buat lebih berlubang 100m aja jgan luas
+> Kurangi dikit bng awan jamur tinggi 800m
+> Buat lebih luas jangkauan tombol nuklir biar jauh sangat bisa
+
+Tafsiran yang dipakai (bilang kalau salah):
+- "100 m berlubang" = radius ledakan 100 m, dengan LUBANG kawah besar dan dalam (radius 60, lebar 120 m, dalam 40 blok di tengah).
+- "tombol nuklir" = item Detonator.
+
+## Perubahan
+| | Sebelum | Sesudah |
+|---|---|---|
+| Radius ledakan | 3000 | **100** (`radiusLedakanBlok`) |
+| Lubang kawah | 6% radius, dalam 28 | **60% radius (lebar 120 m), dalam 40** (`lubangPersenRadius`, `lubangKedalamanBlok`) |
+| Tinggi awan jamur | ikut radius (~2900) | **800**, terpisah dari radius (`tinggiAwanJamurBlok`) |
+| Detonator | 64 blok, cuma bom di chunk dimuat | **1.000.000 blok (seluruh dimensi)** (`jangkauanDetonatorBlok`) |
+| Jangkauan visual | max(1500, 3x radius) | max(12000, 3x radius) — awan kelihatan walau diledakkan dari jauh |
+| Kilatan / dentuman | ikut radius | minimal 5 km |
+
+Kunci config lama (`radiusKehancuranBlok`, `kawahPersenRadius`, `kawahKedalamanBlok`) dibuang otomatis -> nilai baru langsung berlaku.
+
+## Awan 800 m tidak tergantung radius
+- Ukuran awan diambil dari tingginya: `cloudR = tinggi / 8,1` (rasio bentuk yang sudah diverifikasi di update 4) -> 800 m = ~99 blok.
+- Bola api yang terlihat = max(bola api perusak, cloudR x 0,55) supaya sebanding dengan awannya.
+- Paket `PacketNukeState` ditambah field `cloudH`.
+- Simulasi: puncak 800 tercapai ~25 detik; dari 1,5 km awan jamur utuh masuk layar.
+
+## Detonator sangat jauh
+- `NukeBombRegistry` (WorldSavedData per dimensi, "nuklir_bombs"): posisi semua bom.
+  Dicatat saat blok dipasang (`onBlockAdded`) dan saat TileEntity dimuat (`validate`, jadi bom lama ikut tercatat);
+  dihapus di `breakBlock`. Pack posisi diuji sampai batas dunia +-30 juta.
+- Detonator: gabungan daftar tersimpan + TileEntity yang dimuat; chunk bom dimuat sebentar, bom dinyalakan,
+  maksimal 64 bom per klik. Entry yang bomnya sudah hilang dibersihkan.
+- `EntityNukePrimed.holdChunks()`: tiket ForgeChunkManager 5x5 chunk selama hitung mundur, supaya bom yang
+  dinyalakan dari jauh tidak membeku. Ledakan dibuat dulu (pegang tiket sendiri) baru tiket bom dilepas.
+
+## Status update 5
+- [ ] Build
+- [ ] User tes in-game

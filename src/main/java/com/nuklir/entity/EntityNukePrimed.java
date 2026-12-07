@@ -5,11 +5,15 @@ import com.nuklir.NuklirMod;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.MathHelper;
+import net.minecraft.world.ChunkCoordIntPair;
 import net.minecraft.world.World;
+import net.minecraftforge.common.ForgeChunkManager;
 
 /** Bom nuklir yang sudah dinyalakan: hitung mundur, lalu memanggil EntityNukeBlast. */
 public class EntityNukePrimed extends Entity {
     private static final int DW_FUSE = 20;
+    private ForgeChunkManager.Ticket ticket;
 
     public EntityNukePrimed(World world) {
         super(world);
@@ -38,6 +42,32 @@ public class EntityNukePrimed extends Entity {
 
     public void setFuse(int fuse) {
         this.dataWatcher.updateObject(DW_FUSE, Integer.valueOf(fuse));
+    }
+
+    /**
+     * Tahan chunk di sekitar bom tetap dimuat selama hitung mundur. Tanpa ini bom yang dinyalakan
+     * detonator dari kilometer jauhnya akan membeku karena tidak ada pemain di dekatnya.
+     */
+    public void holdChunks() {
+        if (this.worldObj.isRemote || this.ticket != null) return;
+        this.ticket = ForgeChunkManager.requestTicket(NuklirMod.instance, this.worldObj, ForgeChunkManager.Type.ENTITY);
+        if (this.ticket == null) return;
+        this.ticket.bindEntity(this);
+        int cx = MathHelper.floor_double(this.posX) >> 4, cz = MathHelper.floor_double(this.posZ) >> 4;
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                ForgeChunkManager.forceChunk(this.ticket, new ChunkCoordIntPair(cx + dx, cz + dz));
+            }
+        }
+    }
+
+    @Override
+    public void setDead() {
+        if (!this.worldObj.isRemote && this.ticket != null) {
+            ForgeChunkManager.releaseTicket(this.ticket);
+            this.ticket = null;
+        }
+        super.setDead();
     }
 
     @Override
@@ -78,10 +108,11 @@ public class EntityNukePrimed extends Entity {
             this.worldObj.playSoundAtEntity(this, "random.click", 2.0F, fuse < 40 ? 1.8F : 1.2F);
         }
         if (fuse <= 0) {
-            this.setDead();
+            // ledakan dibuat dulu (dia menahan chunk-nya sendiri), baru tiket bom dilepas
             EntityNukeBlast blast = new EntityNukeBlast(this.worldObj, this.posX, this.posY - this.yOffset,
                     this.posZ, NuklirConfig.destroyRadius);
             this.worldObj.spawnEntityInWorld(blast);
+            this.setDead();
         }
     }
 

@@ -83,16 +83,16 @@ Karena gelombangnya lambat (8 km/jam = 0,111 blok/tick), radius 70 butuh ~31 det
 | Benda | Cara pakai |
 |---|---|
 | **Bom Nuklir** (blok) | Klik kanan tangan kosong = ganti timer (**10 detik / 30 detik / 1 menit / 3 menit**). Nyalakan dengan redstone, flint & steel, atau detonator. |
-| **Detonator Jarak Jauh** | Klik kanan: nyalakan semua bom nuklir dalam 64 blok sekaligus. |
-| `/nuklir [radius]` | Langsung meledak di tempatmu. Bawaan 3000 blok (3 km), maksimal 4000. |
+| **Detonator Jarak Jauh** | Klik kanan: nyalakan semua bom nuklir di seluruh dunia (dimensi yang sama), sejauh apa pun, walau chunk-nya tidak dimuat. Maks 64 bom per klik. |
+| `/nuklir [radius]` | Langsung meledak di tempatmu. Bawaan 100 blok (100 m) dengan lubang kawah lebar 120 m, maksimal 4000. |
 | `/nuklir bom [detik]` | Jatuhkan bom yang sedang menghitung mundur. |
 
 Resep: **Bom** = 4 TNT di sudut, 4 Redstone di sisi, 1 Gold Block di tengah.
 **Detonator** = Redstone (kiri atas), Iron–Redstone–Iron, Iron–Stone Button–Iron.
 
 ## Config (`config/nuklir.cfg`)
-`waveSpeedKmh` (default 8), `radiusKehancuranBlok` (default 3000 = 3 km), `bolaApiPersenRadius`,
-`kawahPersenRadius`/`kawahKedalamanBlok`, `bolaApiKecepatan`,
+`waveSpeedKmh` (default 8), `radiusLedakanBlok` (default 100), `tinggiAwanJamurBlok` (default 800),
+`lubangPersenRadius`/`lubangKedalamanBlok` (lubang kawah), `jangkauanDetonatorBlok`, `bolaApiPersenRadius`, `bolaApiKecepatan`,
 `empRadiusMultiplier`/`speedMultiplier`/`extraBlocks`, `thermalMultiplier`, `falloutSeconds`,
 `maxBlockOpsPerTick`, `particleAmount`, `screenFlash`, `destroyBlocks`,
 `fuseOptionsSeconds` (pilihan timer), `cloudDensity` (ketebalan awan jamur), `cameraShake`.
@@ -116,10 +116,10 @@ Panggil pakai **Kristal Pemanggil Titan Rod Reis**
 Config `config/titankolosal.cfg` section `rodreis`:
 `rodReisHealth`, `rodReisDamage`, `rodReisSpeed`, `rodReisSlamRadius`, `rodReisStandCooldown`.
 
-### Ledakan 3 km
-- Awan jamur, bola api, dan dinding api terlihat sampai ~9 km, tidak terpotong jarak pandang.
+### Ledakan besar (radius sampai 4 km)
+- Awan jamur (bawaan 800 m), bola api, dan dinding api terlihat sampai ~12 km, tidak terpotong jarak pandang.
 - Dentuman sampai belakangan sesuai kecepatan suara (dari 3 km sekitar 9 detik setelah kilatan).
-- Gelombang api 8 km/jam: dari pusat ke tepi 3 km butuh sekitar 22 menit.
+- Gelombang api 8 km/jam: radius 100 m butuh ~45 detik, radius 3 km ~22 menit.
 - **Kerusakan blok hanya terjadi di chunk yang sedang dimuat** (di sekitar pemain). Chunk yang
   jauh tidak dimuat atau digenerate paksa, karena memuat ~110 ribu chunk akan membuat server berhenti.
 

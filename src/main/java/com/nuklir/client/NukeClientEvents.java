@@ -28,7 +28,7 @@ public class NukeClientEvents {
         if (!NuklirConfig.screenFlash) return;
         EntityClientPlayerMP p = Minecraft.getMinecraft().thePlayer;
         if (p == null) return;
-        double range = Math.max(600.0D, e.destroyR * 6.0D);
+        double range = Math.max(5000.0D, e.destroyR * 6.0D);
         double d = p.getDistance(e.x, e.y, e.z);
         if (d > range) return;
         float f = (float) (1.0D - d / range);

@@ -56,6 +56,6 @@ public class CommandNuke extends CommandBase {
     @Override
     @SuppressWarnings("rawtypes")
     public List addTabCompletionOptions(ICommandSender s, String[] args) {
-        return args.length == 1 ? getListOfStringsMatchingLastWord(args, "bom", "70", "500", "1000", "3000") : null;
+        return args.length == 1 ? getListOfStringsMatchingLastWord(args, "bom", "50", "100", "200", "500") : null;
     }
 }

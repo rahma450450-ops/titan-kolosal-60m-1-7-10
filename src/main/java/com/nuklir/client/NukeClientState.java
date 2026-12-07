@@ -56,6 +56,7 @@ public class NukeClientState {
             n.empMax = p.empMax;
             n.destroyR = p.destroyR;
             n.fireR = p.fireR;
+            n.cloudH = p.cloudH;
             n.lastPacket = clock;
         }
         if (mc.isGamePaused()) return;

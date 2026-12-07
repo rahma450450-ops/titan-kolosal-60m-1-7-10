@@ -8,12 +8,16 @@ public class NuklirConfig {
     /** Kecepatan gelombang api dalam km/jam (permintaan user: 8). */
     public static double waveSpeedKmh = 8.0D;
     /** Radius kehancuran (blok = meter). Permintaan user: 3 km. */
-    public static int destroyRadius = 3000;
+    public static int destroyRadius = 100;
+    /** Tinggi puncak awan jamur, terpisah dari radius ledakan (permintaan user: 800 m). */
+    public static int cloudHeight = 800;
+    /** Jangkauan detonator. Bawaan sejuta blok = praktis seluruh dunia. */
+    public static int detonatorRange = 1000000;
     public static final int MAX_RADIUS = 4000;
     /** Bola api dan kawah ikut skala radius, jadi /nuklir 70 maupun 3000 tetap proporsional. */
     public static double fireballFraction = 0.12D;
-    public static double craterFraction = 0.06D;
-    public static int craterDepth = 28;
+    public static double craterFraction = 0.6D;
+    public static int craterDepth = 40;
     public static double fireballSpeed = 8.0D;
     public static double empRadiusMultiplier = 2.5D;
     public static double empSpeedMultiplier = 8.0D;
@@ -75,23 +79,29 @@ public class NuklirConfig {
 
         String b = "ledakan";
         // kunci lama (versi radius 70) dibuang supaya nilai baru 3 km berlaku di config yang sudah ada
-        for (String old : new String[] { "destroyRadius", "fireballRadius", "fireballSpeed", "craterRadius", "craterDepth" }) {
+        for (String old : new String[] { "destroyRadius", "fireballRadius", "fireballSpeed", "craterRadius", "craterDepth",
+                "radiusKehancuranBlok", "kawahPersenRadius", "kawahKedalamanBlok" }) {
             c.getCategory(b).remove(old);
         }
         waveSpeedKmh = c.get(b, "waveSpeedKmh", 8.0D,
-                "Kecepatan gelombang api dalam km/jam. 8 = 0,111 blok/tick (3 km butuh ~22 menit).",
+                "Kecepatan gelombang api dalam km/jam. 8 = 0,111 blok/tick (100 m butuh ~45 detik).",
                 0.1D, 5000.0D).getDouble(8.0D);
-        destroyRadius = c.get(b, "radiusKehancuranBlok", 3000,
-                "Radius kehancuran gelombang api, dalam blok (1 blok = 1 meter). 3000 = 3 km.",
-                8, MAX_RADIUS).getInt(3000);
+        destroyRadius = c.get(b, "radiusLedakanBlok", 100,
+                "Radius kehancuran, dalam blok (1 blok = 1 meter). 100 = 100 m. Maksimal 4000.",
+                8, MAX_RADIUS).getInt(100);
+        cloudHeight = c.get(b, "tinggiAwanJamurBlok", 800,
+                "Tinggi puncak awan jamur (blok = meter). Tidak tergantung radius ledakan.", 50, 4000).getInt(800);
+        detonatorRange = c.get(b, "jangkauanDetonatorBlok", 1000000,
+                "Jangkauan detonator jarak jauh. 1000000 = praktis seluruh dunia (dimensi yang sama).",
+                16, 30000000).getInt(1000000);
         fireballFraction = c.get(b, "bolaApiPersenRadius", 0.12D,
                 "Radius bola api = radius kehancuran x nilai ini (3000 -> 360 blok). Semua menguap di sini.",
                 0.02D, 0.6D).getDouble(0.12D);
         fireballSpeed = c.get(b, "bolaApiKecepatan", 8.0D, "Kecepatan mekar bola api (blok/tick).", 0.5D, 64.0D).getDouble(8.0D);
-        craterFraction = c.get(b, "kawahPersenRadius", 0.06D,
-                "Radius kawah = radius kehancuran x nilai ini (3000 -> 180 blok). 0 = tanpa kawah.",
-                0.0D, 0.5D).getDouble(0.06D);
-        craterDepth = c.get(b, "kawahKedalamanBlok", 28, "Kedalaman kawah di titik nol.", 0, 64).getInt(28);
+        craterFraction = c.get(b, "lubangPersenRadius", 0.6D,
+                "Radius lubang kawah = radius ledakan x nilai ini (100 -> lubang 60 blok, lebar 120 m). 0 = tanpa lubang.",
+                0.0D, 1.0D).getDouble(0.6D);
+        craterDepth = c.get(b, "lubangKedalamanBlok", 40, "Kedalaman lubang kawah di titik nol.", 0, 64).getInt(40);
         blastDamage = (float) c.get(b, "blastDamage", 200.0D, "Damage gelombang di pusat ledakan.").getDouble(200.0D);
         fireChance = c.get(b, "fireChance", 0.06D, "Peluang api tersisa per kolom yang dilewati.", 0.0D, 1.0D).getDouble(0.06D);
         destroyBlocks = c.get(b, "destroyBlocks", true, "Hancurkan blok. Ikut gamerule mobGriefing.").getBoolean(true);

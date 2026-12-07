@@ -60,18 +60,26 @@ public class BlockNukeBomb extends Block {
         world.setBlockToAir(x, y, z);
         EntityNukePrimed e = new EntityNukePrimed(world, x + 0.5D, y, z + 0.5D, fuse);
         world.spawnEntityInWorld(e);
+        e.holdChunks(); // tetap menghitung mundur walau dinyalakan dari sangat jauh
         world.playSoundAtEntity(e, "game.tnt.primed", 1.0F, 0.7F);
     }
 
     @Override
     public void onBlockAdded(World world, int x, int y, int z) {
         super.onBlockAdded(world, x, y, z);
+        if (!world.isRemote) NukeBombRegistry.get(world).add(x, y, z);
         if (world.isBlockIndirectlyGettingPowered(x, y, z)) prime(world, x, y, z);
     }
 
     @Override
     public void onNeighborBlockChange(World world, int x, int y, int z, Block neighbor) {
         if (world.isBlockIndirectlyGettingPowered(x, y, z)) prime(world, x, y, z);
+    }
+
+    @Override
+    public void breakBlock(World world, int x, int y, int z, Block block, int meta) {
+        if (!world.isRemote) NukeBombRegistry.get(world).remove(x, y, z);
+        super.breakBlock(world, x, y, z, block, meta);
     }
 
     @Override

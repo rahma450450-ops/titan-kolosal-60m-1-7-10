@@ -156,9 +156,9 @@ public class EntityNukeBlast extends Entity {
         }
     }
 
-    /** Jangkauan paket visual: awan jamur 3 km harus kelihatan dari jauh. */
+    /** Jangkauan paket visual: awan jamur setinggi 800 m kelihatan dari jauh, apalagi kalau diledakkan pakai detonator. */
     private double syncRange() {
-        return Math.max(1500.0D, this.destroyR * 3.0D);
+        return Math.max(12000.0D, this.destroyR * 3.0D);
     }
 
     private void sync(boolean dead) {
@@ -175,6 +175,7 @@ public class EntityNukeBlast extends Entity {
         p.empMax = (float) this.empMaxR;
         p.destroyR = this.destroyR;
         p.fireR = this.fireballR;
+        p.cloudH = NuklirConfig.cloudHeight;
         p.flags = dead ? PacketNukeState.FLAG_DEAD : 0;
         double r2 = syncRange() * syncRange();
         for (Object o : this.worldObj.playerEntities) {
