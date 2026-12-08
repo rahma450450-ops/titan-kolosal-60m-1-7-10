@@ -140,16 +140,22 @@ public class ClientProxy extends CommonProxy {
         double top = n.cloudTop(0.0F);
 
         // --- 1. bola api: gumpalan menyala yang menggelembung
-        if (age < 70 * q) {
+        int hold = n.fireballHold();
+        if (age < hold + 90 * q) {
             float grow = Math.min(1.0F, age / (float) Math.max(1, (int) (fb / NuklirConfig.fireballSpeed)));
-            int cnt = NukeFX.count(age < 6 ? 48.0F : 14.0F / q);
+            // kubah putih duduk di tanah, lalu terangkat jadi kepala jamur yang masih menyala
+            double lift = age <= hold ? 0.0D : Math.min(1.0D, (age - hold) / (150.0D * q));
+            double cy = fb * 0.1D + (top - fb * 0.1D) * lift * lift * (3.0D - 2.0D * lift);
+            boolean dome = age <= hold;
+            int cnt = NukeFX.count(age < 6 ? 48.0F : (dome ? 14.0F : 9.0F) / q);
             for (int i = 0; i < cnt; i++) {
                 double a = r.nextDouble() * Math.PI * 2.0D;
                 double b = Math.acos(2.0D * r.nextDouble() - 1.0D);
                 double rad = fb * grow * (0.55D + r.nextDouble() * 0.55D);
                 double px = Math.sin(b) * Math.cos(a), py = Math.cos(b) * 0.8D, pz = Math.sin(b) * Math.sin(a);
-                float hot = r.nextFloat();
-                NukeFX.spawn(n.x + px * rad, n.y + fb * 0.5D + py * rad, n.z + pz * rad,
+                if (dome) py = Math.abs(py) * 1.1D;
+                float hot = r.nextFloat() * (float) (1.0D - lift * 0.6D);
+                NukeFX.spawn(n.x + px * rad, n.y + cy + py * rad, n.z + pz * rad,
                         px * 0.35D * q, (0.25D + py * 0.25D) * q, pz * 0.35D * q,
                         fb * 0.30F, fb * 0.70F, (int) ((30 + r.nextInt(20)) * q),
                         1.0F, 0.88F, 0.55F, 1.0F, 0.32F + hot * 0.2F, 0.06F,
@@ -167,13 +173,14 @@ public class ClientProxy extends CommonProxy {
                 double rad = fireR * (layer == 0 ? 0.10D + r.nextDouble() * 0.25D
                         : layer == 1 ? 0.35D + r.nextDouble() * 0.33D : 0.65D + r.nextDouble() * 0.45D);
                 double h = r.nextDouble() * top * 0.9D;
-                boolean hot = h < fireR * 1.8D && age < 110 * q;
-                float grey = 0.30F + 0.22F * layer + r.nextFloat() * 0.1F;
+                boolean hot = (h < fireR * 1.8D && age < 110 * q)
+                        || (h > top - fireR * 2.2D && age < rise * 0.7F && layer == 0);
+                float grey = 0.20F + 0.13F * layer + r.nextFloat() * 0.08F;
                 NukeFX.spawnSwirl(n.x + Math.cos(a) * rad, n.y + h, n.z + Math.sin(a) * rad,
                         Math.cos(a) * 0.05D * q, (0.85D + r.nextDouble() * 0.7D) * q, Math.sin(a) * 0.05D * q,
                         fireR * (0.45F + 0.2F * layer), fireR * (0.85F + 0.3F * layer), (int) ((110 + r.nextInt(90)) * q),
-                        hot ? 1.0F : grey + 0.16F, hot ? 0.55F : grey + 0.1F, hot ? 0.2F : grey,
-                        grey * 0.78F, grey * 0.76F, grey * 0.74F,
+                        hot ? 1.0F : grey + 0.12F, hot ? 0.55F : grey + 0.06F, hot ? 0.2F : grey,
+                        grey * 0.80F, grey * 0.74F, grey * 0.68F,
                         hot ? 0.85F : 0.80F, 0.965F, 0.0F, hot,
                         n.x, n.z, 0.03F * q);
             }
@@ -203,13 +210,43 @@ public class ClientProxy extends CommonProxy {
                 double u = r.nextDouble();
                 double rr = capR * Math.sqrt(u) * (kind == 0 ? 0.75D : 1.1D);
                 double hy = top + (r.nextDouble() - 0.40D) * fireR * (1.2D - 0.7D * (rr / capR));
-                float dark = 0.36F + r.nextFloat() * 0.30F;
-                NukeFX.spawnSwirl(n.x + Math.cos(a) * rr, n.y + hy, n.z + Math.sin(a) * rr,
+                double cx = n.x + Math.cos(a) * rr, cz = n.z + Math.sin(a) * rr;
+                // makin tua makin sedikit api di dalam topi (sesuai video: kuning -> oranye -> coklat gelap)
+                float fire = Math.max(0.0F, 1.0F - age / (rise * 0.75F));
+                if (r.nextFloat() < fire) {
+                    float hot = r.nextFloat();
+                    NukeFX.spawnSwirl(cx, n.y + hy, cz,
+                            Math.cos(a) * 0.30D * q, (0.06D + r.nextDouble() * 0.10D) * q, Math.sin(a) * 0.30D * q,
+                            fireR * 0.7F, fireR * 1.4F, (int) ((70 + r.nextInt(60)) * q),
+                            1.0F, 0.80F - 0.2F * hot, 0.42F - 0.3F * hot, 0.62F, 0.16F, 0.03F,
+                            0.85F, 0.978F, 0.0F, true, n.x, n.z, -0.0016F * q);
+                    continue;
+                }
+                float dark = 0.16F + r.nextFloat() * 0.22F;
+                NukeFX.spawnSwirl(cx, n.y + hy, cz,
                         Math.cos(a) * 0.30D * q, (0.06D + r.nextDouble() * 0.10D) * q, Math.sin(a) * 0.30D * q,
                         fireR * 0.8F, fireR * 1.7F, (int) ((140 + r.nextInt(110)) * q),
-                        dark + 0.20F, dark + 0.14F, dark + 0.02F, dark * 0.72F, dark * 0.70F, dark * 0.68F,
-                        0.86F, 0.978F, 0.0F, false,
+                        dark + 0.22F, dark + 0.12F, dark + 0.04F, dark * 0.80F, dark * 0.72F, dark * 0.66F,
+                        0.88F, 0.978F, 0.0F, false,
                         n.x, n.z, -0.0016F * q);
+            }
+        }
+
+        // --- 3b. bara menyala di dalam topi gelap
+        if (age > rise * 0.35F && age < rise * 2.6F) {
+            double capR = fireR * (1.2D + 2.3D * Math.min(1.0F, (age - 22 * q) / (220.0F * q)));
+            float fade = 1.0F - (age - rise * 0.35F) / (rise * 2.25F);
+            int cnt = NukeFX.count(3.0F * fade / q);
+            for (int i = 0; i < cnt; i++) {
+                double a = r.nextDouble() * Math.PI * 2.0D;
+                double rr = capR * Math.sqrt(r.nextDouble()) * 0.85D;
+                double hy = top + (r.nextDouble() - 0.45D) * fireR * 0.9D;
+                float hot = r.nextFloat();
+                NukeFX.spawnSwirl(n.x + Math.cos(a) * rr, n.y + hy, n.z + Math.sin(a) * rr,
+                        Math.cos(a) * 0.12D * q, 0.04D * q, Math.sin(a) * 0.12D * q,
+                        fireR * 0.22F, fireR * (0.45F + 0.3F * hot), (int) ((40 + r.nextInt(50)) * q),
+                        1.0F, 0.62F + 0.25F * hot, 0.18F + 0.2F * hot, 0.55F, 0.10F, 0.02F,
+                        0.75F * (0.4F + 0.6F * fade), 0.97F, 0.0F, true, n.x, n.z, -0.0016F * q);
             }
         }
 
@@ -222,11 +259,13 @@ public class ClientProxy extends CommonProxy {
                 double a = r.nextDouble() * Math.PI * 2.0D;
                 double rr = surgeR * (0.65D + r.nextDouble() * 0.45D);
                 double px = n.x + Math.cos(a) * rr, pz = n.z + Math.sin(a) * rr;
-                float g = 0.42F + r.nextFloat() * 0.14F;
-                NukeFX.spawn(px, n.y + r.nextDouble() * fireR * 0.25D, pz,
-                        Math.cos(a) * 0.35D * q, 0.02D * q, Math.sin(a) * 0.35D * q,
-                        fireR * 0.35F, fireR * 0.95F, (int) ((160 + r.nextInt(120)) * q),
-                        g + 0.13F, g + 0.08F, g + 0.02F, g * 0.82F, g * 0.80F, g * 0.78F,
+                float g = 0.34F + r.nextFloat() * 0.14F;
+                boolean glowEdge = age < hold + 20 * q && r.nextInt(3) == 0;
+                NukeFX.spawn(px, n.y + r.nextDouble() * fireR * 0.45D, pz,
+                        Math.cos(a) * 0.35D * q, (0.02D + r.nextDouble() * 0.05D) * q, Math.sin(a) * 0.35D * q,
+                        fireR * 0.45F, fireR * 1.25F, (int) ((160 + r.nextInt(120)) * q),
+                        glowEdge ? 0.95F : g + 0.16F, glowEdge ? 0.45F : g + 0.09F, glowEdge ? 0.15F : g + 0.02F,
+                        g * 0.84F, g * 0.78F, g * 0.72F,
                         0.72F, 0.975F, 0.0008F * q, false);
             }
         }

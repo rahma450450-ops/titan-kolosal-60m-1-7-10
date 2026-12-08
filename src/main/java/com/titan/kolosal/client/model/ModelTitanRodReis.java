@@ -11,7 +11,8 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.MathHelper;
 
 /**
- * Titan Rod Reis: raksasa merangkak.
+ * Titan Rod Reis: raksasa merangkak. Badan kotak pipih, punggung penuh rusuk, perut terbuka
+ * (rongga organ), wajah kecil merah, lengan & kaki panjang kurus — mengikuti video referensi user.
  *
  * Tulang punggungnya dibuat berantai (s1..s5) supaya satu model bisa dua pose:
  * MERANGKAK (punggung melengkung, tinggi 40 blok) dan BERDIRI (tegak, 120 blok).
@@ -43,31 +44,31 @@ public class ModelTitanRodReis extends ModelBase {
         this.textureWidth = 256;
         this.textureHeight = 256;
 
-        hips = make(172, 37, -10.0F, -6.0F, -9.0F, 20, 11, 18);
+        hips = make(172, 37, -11.0F, -6.0F, -7.0F, 22, 11, 14);
         hips.setRotationPoint(0.0F, -HIP_CRAWL, 0.0F);
 
-        s1 = child(hips, 92, 0, -11.0F, -14.0F, -10.0F, 22, 15, 20, 0.0F, -5.0F, 0.0F);
-        s2 = child(s1, 0, 0, -12.0F, -14.0F, -11.0F, 24, 15, 22, 0.0F, -13.0F, 0.0F);
-        s3 = child(s2, 0, 37, -11.0F, -14.0F, -10.0F, 22, 15, 20, 0.0F, -13.0F, 0.0F);
-        s4 = child(s3, 0, 72, -9.0F, -14.0F, -8.0F, 18, 15, 16, 0.0F, -13.0F, 0.0F);
-        s5 = child(s4, 84, 37, -13.0F, -13.0F, -9.0F, 26, 14, 18, 0.0F, -13.0F, 0.0F);
+        s1 = child(hips, 92, 0, -12.0F, -14.0F, -7.0F, 24, 15, 14, 0.0F, -5.0F, 0.0F);
+        s2 = child(s1, 0, 0, -12.0F, -14.0F, -7.0F, 24, 15, 14, 0.0F, -13.0F, 0.0F);
+        s3 = child(s2, 0, 37, -12.0F, -14.0F, -7.0F, 24, 15, 14, 0.0F, -13.0F, 0.0F);
+        s4 = child(s3, 0, 72, -12.0F, -14.0F, -7.0F, 24, 15, 14, 0.0F, -13.0F, 0.0F);
+        s5 = child(s4, 84, 37, -12.0F, -13.0F, -7.0F, 24, 14, 14, 0.0F, -13.0F, 0.0F);
         neck = child(s5, 176, 0, -6.0F, -8.0F, -6.0F, 12, 9, 12, 0.0F, -12.0F, 0.0F);
-        head = child(neck, 68, 72, -7.0F, -12.0F, -9.0F, 14, 12, 16, 0.0F, -7.0F, 0.0F);
-        jaw = child(head, 128, 72, -6.0F, -1.0F, -13.0F, 12, 4, 14, 0.0F, 0.0F, -2.0F);
+        head = child(neck, 84, 72, -5.0F, -10.0F, -6.0F, 10, 10, 10, 0.0F, -7.0F, 0.0F);
+        jaw = child(head, 128, 72, -4.5F, -1.0F, -8.0F, 9, 3, 9, 0.0F, 0.0F, -1.0F);
 
-        rArm = child(s5, 0, 103, -4.0F, -2.0F, -4.0F, 8, 18, 8, -13.0F, -6.0F, 0.0F);
-        rFore = child(rArm, 32, 103, -3.5F, 0.0F, -3.5F, 7, 16, 7, 0.0F, 16.0F, 0.0F);
+        rArm = child(s5, 0, 103, -3.0F, -2.0F, -3.0F, 6, 18, 6, -13.0F, -6.0F, 0.0F);
+        rFore = child(rArm, 32, 103, -2.5F, 0.0F, -2.5F, 5, 16, 5, 0.0F, 16.0F, 0.0F);
         rHand = child(rFore, 180, 72, -4.0F, 0.0F, -8.0F, 8, 5, 12, 0.0F, 16.0F, 0.0F);
-        lArm = child(s5, 0, 103, -4.0F, -2.0F, -4.0F, 8, 18, 8, 13.0F, -6.0F, 0.0F);
-        lFore = child(lArm, 32, 103, -3.5F, 0.0F, -3.5F, 7, 16, 7, 0.0F, 16.0F, 0.0F);
+        lArm = child(s5, 0, 103, -3.0F, -2.0F, -3.0F, 6, 18, 6, 13.0F, -6.0F, 0.0F);
+        lFore = child(lArm, 32, 103, -2.5F, 0.0F, -2.5F, 5, 16, 5, 0.0F, 16.0F, 0.0F);
         lHand = child(lFore, 180, 72, -4.0F, 0.0F, -8.0F, 8, 5, 12, 0.0F, 16.0F, 0.0F);
         lArm.mirror = lFore.mirror = lHand.mirror = true;
 
-        rThigh = child(hips, 60, 103, -4.0F, -2.0F, -4.0F, 8, 16, 8, -6.0F, 2.0F, 0.0F);
-        rShin = child(rThigh, 92, 103, -3.0F, 0.0F, -3.0F, 6, 14, 6, 0.0F, 14.0F, 0.0F);
+        rThigh = child(hips, 60, 103, -3.0F, -2.0F, -3.0F, 6, 16, 6, -6.0F, 2.0F, 0.0F);
+        rShin = child(rThigh, 92, 103, -2.5F, 0.0F, -2.5F, 5, 14, 5, 0.0F, 14.0F, 0.0F);
         rFoot = child(rShin, 220, 72, -3.5F, 0.0F, -8.0F, 7, 3, 11, 0.0F, 14.0F, 0.0F);
-        lThigh = child(hips, 60, 103, -4.0F, -2.0F, -4.0F, 8, 16, 8, 6.0F, 2.0F, 0.0F);
-        lShin = child(lThigh, 92, 103, -3.0F, 0.0F, -3.0F, 6, 14, 6, 0.0F, 14.0F, 0.0F);
+        lThigh = child(hips, 60, 103, -3.0F, -2.0F, -3.0F, 6, 16, 6, 6.0F, 2.0F, 0.0F);
+        lShin = child(lThigh, 92, 103, -2.5F, 0.0F, -2.5F, 5, 14, 5, 0.0F, 14.0F, 0.0F);
         lFoot = child(lShin, 220, 72, -3.5F, 0.0F, -8.0F, 7, 3, 11, 0.0F, 14.0F, 0.0F);
         lThigh.mirror = lShin.mirror = lFoot.mirror = true;
 

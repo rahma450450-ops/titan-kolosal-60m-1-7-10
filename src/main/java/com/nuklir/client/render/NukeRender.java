@@ -72,8 +72,10 @@ public final class NukeRender {
         float fadeTicks = 110.0F * sq;
         float life = Math.max(0.0F, 1.0F - Math.max(0.0F, age - hold) / fadeTicks);
         if (life > 0.0F) {
-            double rise = age <= hold ? fireR * 0.5D
-                    : fireR * 0.5D + (n.cloudTop(pt) - fireR * 0.5D) * Math.min(1.0D, (age - hold) / (150.0D * sq));
+            // kubah: pusat bola hampir di tanah (separuh bawah tertutup tanah), lalu naik pelan
+            double k = age <= hold ? 0.0D : Math.min(1.0D, (age - hold) / (150.0D * sq));
+            k = k * k * (3.0D - 2.0D * k);
+            double rise = fireR * 0.1D + (n.cloudTop(pt) - fireR * 0.1D) * k;
             float radius = fireR * (0.35F + 0.75F * grow) * (0.75F + 0.45F * life);
             float scroll = age * 0.004F;
 

@@ -346,3 +346,18 @@ Kunci config lama (`radiusKehancuranBlok`, `kawahPersenRadius`, `kawahKedalamanB
   Download: https://github.com/rahma450450-ops/titan-kolosal-60m-1-7-10/actions/runs/47739240458 -> bagian Artifacts (login GitHub dulu)
 - [ ] User tes in-game (belum dites di game sungguhan)
 - Bisa diatur di config/nuklir.cfg: `radiusLedakanBlok`, `tinggiAwanJamurBlok`, `lubangPersenRadius`, `lubangKedalamanBlok`, `jangkauanDetonatorBlok`
+
+---
+
+# Update 6 — Perbarui sesuai video + Titan Ymir Fritz (SEDANG DIKERJAKAN)
+
+Permintaan user (verbatim): "Perbarui Tambahkan titan ymir frizt" + 2 video referensi:
+1. Video ledakan nuklir (green screen): kubah bola api putih duduk di tanah + rok debu rendah melebar ->
+   bola api naik jadi jamur putih-kuning -> oranye -> topi gelap coklat/hitam dengan bara oranye menyala di dalam,
+   batang tebal gelap, awan debu dasar coklat abu besar.
+2. Video "rod reiss titan" (model blok gaya Minecraft): merangkak telungkup, badan pipih lebar,
+   punggung penuh tulang rusuk/tulang belakang, perut terbuka (organ merah gelap), wajah kecil merah di dada atas
+   (wajah menghadap tanah), lengan & kaki panjang kurus. Saat berdiri: badan kotak tinggi, perut terbuka, kaki pendek-kurus.
+
+Tafsiran: "Perbarui" = (a) visual nuklir dibuat mirip video 1, (b) model/texture Rod Reis mirip video 2,
+(c) tambah titan baru Ymir Fritz (Titan Pendiri: wanita, rambut panjang, tubuh tanpa kulit/otot terlihat).

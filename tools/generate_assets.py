@@ -618,20 +618,20 @@ def _main():
 
 # (u, v, w, h, d) — harus sama persis dengan ModelTitanRodReis.java
 ROD_BOXES = {
-    "hips": (172, 37, 20, 11, 18),
-    "s1": (92, 0, 22, 15, 20),
-    "s2": (0, 0, 24, 15, 22),
-    "s3": (0, 37, 22, 15, 20),
-    "s4": (0, 72, 18, 15, 16),
-    "s5": (84, 37, 26, 14, 18),
+    "hips": (172, 37, 22, 11, 14),
+    "s1": (92, 0, 24, 15, 14),
+    "s2": (0, 0, 24, 15, 14),
+    "s3": (0, 37, 24, 15, 14),
+    "s4": (0, 72, 24, 15, 14),
+    "s5": (84, 37, 24, 14, 14),
     "neck": (176, 0, 12, 9, 12),
-    "head": (68, 72, 14, 12, 16),
-    "jaw": (128, 72, 12, 4, 14),
-    "arm": (0, 103, 8, 18, 8),
-    "fore": (32, 103, 7, 16, 7),
+    "head": (84, 72, 10, 10, 10),
+    "jaw": (128, 72, 9, 3, 9),
+    "arm": (0, 103, 6, 18, 6),
+    "fore": (32, 103, 5, 16, 5),
     "hand": (180, 72, 8, 5, 12),
-    "thigh": (60, 103, 8, 16, 8),
-    "shin": (92, 103, 6, 14, 6),
+    "thigh": (60, 103, 6, 16, 6),
+    "shin": (92, 103, 5, 14, 5),
     "foot": (220, 72, 7, 3, 11),
 }
 ROD_TEX = 256
@@ -650,134 +650,161 @@ def check_rod_layout():
         area[:] = True
 
 
+# palet daging pucat (sesuai video referensi: titan Rod Reis berwarna pink pucat, bukan merah otot)
+F_DARK = np.array([128, 74, 64], np.float32)
+F_BASE = np.array([206, 148, 128], np.float32)
+F_HIGH = np.array([238, 198, 176], np.float32)
+F_RIB = np.array([236, 206, 184], np.float32)
+CAVITY = np.array([52, 12, 12], np.float32)
+ORGAN = np.array([128, 40, 36], np.float32)
+ORGAN_HI = np.array([176, 74, 64], np.float32)
+
+
+def flesh(w, h, angle=0.0, bundle=8.0):
+    """Serat otot yang diwarnai ulang jadi daging pucat."""
+    col = muscle(w, h, angle=angle, bundle=bundle)
+    t = np.clip((col[..., 0] - DARK[0]) / (HIGH[0] - DARK[0]), 0, 1)
+    t = 0.35 + 0.65 * t
+    return np.where(t[..., None] < 0.5, lerp3(F_DARK, F_BASE, t / 0.5), lerp3(F_BASE, F_HIGH, (t - 0.5) / 0.5))
+
+
+def ribs(col, pitch, axis_x=False, strength=0.85):
+    """Rusuk menonjol berjajar (garis terang + alur gelap di bawahnya)."""
+    h, w, _ = col.shape
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    c = (xx if axis_x else yy) + (value_noise(xx / 9.0, yy / 9.0) - 0.5) * 1.5
+    pos = (c / pitch) % 1.0
+    ridge = np.clip(1 - np.abs(pos - 0.38) / 0.24, 0, 1) ** 1.3
+    groove = np.clip(1 - np.abs(pos - 0.80) / 0.13, 0, 1)
+    col = blend(col, ridge, F_RIB, strength)
+    return blend(col, groove, F_DARK * 0.62, 0.8)
+
+
+def cavity(w, h, frame):
+    """Perut terbuka: rongga gelap berisi usus melingkar, dibingkai daging."""
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32) + 0.5
+    col = np.zeros((h, w, 3), np.float32) + CAVITY
+    # usus: tabung bergelombang
+    n1 = value_noise(xx / 6.0, yy / 6.0)
+    tube = np.sin(yy / (1.3 * D) * math.pi + np.sin(xx / (2.2 * D)) * 2.2 + n1 * 3.0)
+    t = np.clip(tube, 0, 1) ** 0.7
+    col = lerp3(CAVITY, ORGAN, t)
+    col = blend(col, np.clip(tube - 0.75, 0, 1) * 4, ORGAN_HI, 0.7)
+    inner = np.minimum.reduce([xx, w - xx, yy, h - yy])
+    shade = np.clip(inner / (frame * 2.0), 0.35, 1.0)
+    col = col * shade[..., None]
+    fr = flesh(w, h, bundle=6)
+    edge = np.clip((frame - inner) / 1.5, 0, 1)
+    col = col * (1 - edge[..., None]) + fr * edge[..., None]
+    # tulang rusuk melintang di tepi atas/bawah rongga
+    return col
+
+
 def rod_face(part, face, w, h):
     """w,h dalam piksel."""
     U = D
-    back_is_up = part in SPINE or part in ("hips", "neck")
-
     if part in SPINE or part == "hips":
         if face == "back":
-            # punggung: tulang belakang menonjol + sirip tulang
-            col = muscle(w, h, angle=0, bundle=9)
+            # punggung: deretan tulang rusuk + ruas tulang belakang di tengah
+            col = ribs(flesh(w, h, angle=90, bundle=7), 2.3 * U)
             xx = np.mgrid[0:h, 0:w][1].astype(np.float32)
             yy = np.mgrid[0:h, 0:w][0].astype(np.float32)
-            ridge = np.clip(1 - np.abs(xx - w / 2) / (1.5 * U), 0, 1)
-            col = blend(col, ridge * (0.75 + 0.25 * np.sin(yy / U * 1.6)), BONE * 0.93, 0.9)
-            for i in range(4):
-                sy = (1.5 + i * 3.4) * U
-                spike = np.clip(1 - np.abs(yy - sy) / (0.55 * U), 0, 1) * np.clip(1 - np.abs(xx - w / 2) / (3.2 * U), 0, 1)
-                col = blend(col, spike, BONE, 0.85)
-            # celah merah menyala di sela tulang
-            col = blend(col, np.clip(1 - np.abs(np.abs(xx - w / 2) - 2.0 * U) / (0.4 * U), 0, 1), [190, 60, 40], 0.5)
-            return ao(col, edge=2.0 * U)
+            spine = np.clip(1 - np.abs(xx - w / 2) / (1.6 * U), 0, 1)
+            seg = 0.55 + 0.45 * np.abs(np.sin(yy / U * 1.35))
+            col = blend(col, spine * seg, F_RIB * 1.02, 0.9)
+            col = blend(col, np.clip(1 - np.abs(np.abs(xx - w / 2) - 1.8 * U) / (0.35 * U), 0, 1), F_DARK * 0.55, 0.7)
+            return ao(col, edge=1.6 * U, top_light=0.05)
         if face == "front":
-            # perut, menghadap tanah saat merangkak
-            col = muscle(w, h, angle=0, bundle=8)
-            yy = np.mgrid[0:h, 0:w][0].astype(np.float32)
-            for i in range(5):
-                col = blend(col, np.clip(1 - np.abs(yy - (1.5 + i * 3.0) * U) / (0.45 * U), 0, 1), SINEW, 0.5)
-            return ao(col * 0.82, edge=2.0 * U)
+            if part in ("s1", "s2", "s3", "s4"):
+                return ao(cavity(w, h, 2.2 * U), edge=1.0 * U, top_light=0)
+            if part == "hips":
+                return ao(ribs(flesh(w, h, bundle=6), 2.0 * U, strength=0.4) * 0.92, edge=1.4 * U)
+            # dada atas
+            col = ribs(flesh(w, h, bundle=7), 2.4 * U, strength=0.55)
+            return ao(col, edge=1.4 * U)
         if face in ("left", "right"):
-            col = muscle(w, h, angle=72 if face == "left" else -72, bundle=7)
-            yy = np.mgrid[0:h, 0:w][0].astype(np.float32)
-            for i in range(5):
-                col = blend(col, np.clip(1 - np.abs(yy - (1.2 + i * 3.1) * U) / (0.35 * U), 0, 1), SINEW * 0.9, 0.5)
-            return ao(col, edge=1.8 * U)
-        return ao(muscle(w, h, angle=45, bundle=8) * (0.9 if face == "top" else 0.75), edge=1.4 * U, top_light=0)
+            col = ribs(flesh(w, h, angle=90, bundle=6), 2.3 * U)
+            return ao(col, edge=1.2 * U)
+        return ao(flesh(w, h, angle=45, bundle=7) * (0.95 if face == "top" else 0.8), edge=1.2 * U, top_light=0)
 
     if part == "neck":
-        col = muscle(w, h, angle=0, bundle=6)
+        col = ribs(flesh(w, h, bundle=5), 1.8 * U, strength=0.5)
         if face == "back":
-            # TENGKUK: titik lemah, ditandai tendon pucat berbentuk berlian
+            # TENGKUK: titik lemah, tendon pucat berbentuk berlian
             yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
             diamond = 1.0 - (np.abs(xx + 0.5 - w / 2) / (w * 0.44) + np.abs(yy + 0.5 - h / 2) / (h * 0.46))
-            col = blend(col, np.clip(diamond * 6, 0, 1), SINEW * 0.95, 0.8)
-            col = blend(col, np.clip(diamond * 6 - 3, 0, 1), [252, 230, 210], 0.65)
-        return ao(col, edge=1.2 * U)
+            col = blend(col, np.clip(diamond * 6, 0, 1), [250, 226, 206], 0.8)
+            col = blend(col, np.clip(diamond * 6 - 3, 0, 1), [200, 70, 60], 0.55)
+        return ao(col, edge=1.0 * U)
 
     if part == "head":
+        # wajah kecil merah tanpa kulit (seperti di video), menghadap tanah saat merangkak
+        red = muscle(w, h, angle=0, bundle=5) * 0.85
         if face == "front":
-            col = muscle(w, h, angle=0, bundle=7)
-            # mata kecil cekung, jauh di atas
-            for ex in (w * 0.26, w * 0.74):
-                col = blend(col, ellipse_mask(w, h, ex, 2.6 * U, 1.5 * U, 1.0 * U, soft=4), DARK * 0.4, 0.95)
-                col = blend(col, ellipse_mask(w, h, ex, 2.7 * U, 0.6 * U, 0.42 * U, soft=1.0), [226, 212, 186], 1.0)
-                col = blend(col, ellipse_mask(w, h, ex, 2.75 * U, 0.26 * U, 0.26 * U, soft=0.8), [26, 14, 8], 1.0)
-            # alis tulang
-            col = blend(col, line_mask(w, h, 0.5 * U, 1.1 * U, w - 0.5 * U, 1.1 * U, 0.9 * U), BONE * 0.85, 0.6)
-            # mulut raksasa: gusi lalu deretan gigi sampai bawah
-            col = teeth_row(col, 5.0 * U, h, x0=0.3 * U, x1=w - 0.3 * U, tooth=1.3)
-            return ao(col, edge=1.3 * U)
+            col = red
+            for ex in (w * 0.30, w * 0.70):
+                col = blend(col, ellipse_mask(w, h, ex, 3.0 * U, 1.2 * U, 0.9 * U, soft=4), DARK * 0.3, 0.95)
+                col = blend(col, ellipse_mask(w, h, ex, 3.1 * U, 0.5 * U, 0.36 * U, soft=1.0), [226, 212, 186], 1.0)
+                col = blend(col, ellipse_mask(w, h, ex, 3.15 * U, 0.22 * U, 0.22 * U, soft=0.8), [26, 14, 8], 1.0)
+            col = blend(col, line_mask(w, h, w / 2, 3.6 * U, w / 2, 6.0 * U, 1.0 * U), HIGH * 0.9, 0.6)
+            col = teeth_row(col, 7.2 * U, h, x0=0.6 * U, x1=w - 0.6 * U, tooth=1.0)
+            return ao(col, edge=1.0 * U)
         if face in ("left", "right"):
-            col = muscle(w, h, angle=15 if face == "left" else -15, bundle=7)
-            col = teeth_row(col, 5.0 * U, h, x0=0 if face == "left" else w * 0.35,
-                            x1=w * 0.65 if face == "left" else w, tooth=1.3)
-            return ao(col, edge=1.3 * U)
+            return ao(blend(red, np.ones((h, w), np.float32) * 0.0, F_BASE, 0), edge=1.0 * U)
         if face == "bottom":
             col = np.full((h, w, 3), [78, 16, 18], np.float32)
             return blend(col, ellipse_mask(w, h, w / 2, h * 0.5, w * 0.42, h * 0.38, soft=8), [150, 52, 56], 0.85)
-        return ao(muscle(w, h, angle=0, bundle=8), edge=1.3 * U)
+        return ao(flesh(w, h, bundle=6), edge=1.0 * U)
 
     if part == "jaw":
-        if face == "front":
-            col = muscle(w, h, angle=0, bundle=5)
-            col = teeth_row(col, 0, 2.2 * U, x0=0.3 * U, x1=w - 0.3 * U, tooth=1.3, gum_top=False)
-            return ao(col, edge=0.8 * U)
-        if face in ("left", "right"):
-            col = muscle(w, h, angle=0, bundle=5)
-            col = teeth_row(col, 0, 2.2 * U, x0=0, x1=w, tooth=1.3, gum_top=False)
-            return ao(col, edge=0.8 * U)
+        red = muscle(w, h, angle=0, bundle=4) * 0.85
+        if face in ("front", "left", "right"):
+            col = teeth_row(red, 0, 1.6 * U, x0=0, x1=w, tooth=1.0, gum_top=False)
+            return ao(col, edge=0.7 * U)
         if face == "top":
             col = np.full((h, w, 3), [86, 20, 22], np.float32)
             return blend(col, ellipse_mask(w, h, w / 2, h * 0.55, w * 0.38, h * 0.34, soft=6), [158, 58, 60], 0.85)
-        return ao(muscle(w, h, angle=90, bundle=6) * 0.8, edge=0.8 * U)
+        return ao(red * 0.85, edge=0.7 * U)
 
     if part in ("arm", "fore", "thigh", "shin"):
-        col = muscle(w, h, angle=0, bundle=6)
-        if face == "front" and part in ("arm", "thigh"):
-            col = blend(col, ellipse_mask(w, h, w / 2, h * 0.42, w * 0.34, h * 0.3, soft=10), HIGH, 0.25)
-        if face == "back" and part == "shin":
-            col = blend(col, line_mask(w, h, w / 2, h * 0.45, w / 2, h, 0.9 * U), SINEW, 0.7)
+        # anggota badan panjang kurus: daging pucat, sendi bertulang
+        col = flesh(w, h, angle=0, bundle=5)
+        yy = np.mgrid[0:h, 0:w][0].astype(np.float32)
+        col = blend(col, np.clip(1 - np.abs(yy - 1.0 * U) / (0.8 * U), 0, 1), F_RIB, 0.6)
+        col = blend(col, np.clip(1 - np.abs(yy - (h - 1.0 * U)) / (0.8 * U), 0, 1), F_RIB, 0.6)
         if part in ("fore", "shin") and face == "front":
-            col = blend(col, line_mask(w, h, w / 2, 0, w / 2, h, 0.8 * U), BONE * 0.9, 0.6)
-        col = sinew_band(col, h - 1.3 * U, h)
-        return ao(col, edge=1.0 * U)
+            col = blend(col, line_mask(w, h, w / 2, 0, w / 2, h, 0.7 * U), F_RIB, 0.5)
+        return ao(col, edge=0.9 * U)
 
     if part in ("hand", "foot"):
-        col = muscle(w, h, angle=0, bundle=4, fiber=2.0)
+        col = flesh(w, h, angle=0, bundle=4)
         yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-        if face in ("top", "bottom") and part == "foot":
-            col = col * (0.8 if face == "bottom" else 1.0)
+        if face == "bottom":
+            col = col * 0.8
         if face == "front" or (part == "hand" and face in ("left", "right")):
             seg = ((xx / (w / 4.0)) % 1.0)
-            claw = (yy > h - 1.1 * U)
-            col = np.where(((seg < 0.16) & (yy > h * 0.3))[..., None], (DARK * 0.55)[None, None, :], col)
-            col = np.where((claw & (seg >= 0.16))[..., None], (BONE * 0.9)[None, None, :], col)
+            col = np.where(((seg < 0.14) & (yy > h * 0.3))[..., None], (F_DARK * 0.6)[None, None, :], col)
+            col = np.where(((yy > h - 0.9 * U) & (seg >= 0.14))[..., None], (F_RIB * 0.95)[None, None, :], col)
         return ao(col, edge=0.7 * U)
 
-    return ao(muscle(w, h))
+    return ao(flesh(w, h))
 
 
 def rod_glow(part, face, w, h):
     U = D
     g = np.zeros((h, w, 3), np.float32)
     if part == "head" and face == "front":
-        for ex in (w * 0.26, w * 0.74):
-            g = blend(g, ellipse_mask(w, h, ex, 2.7 * U, 1.1 * U, 0.8 * U, soft=4), [255, 140, 50], 0.5)
-            g = blend(g, ellipse_mask(w, h, ex, 2.7 * U, 0.62 * U, 0.44 * U, soft=1.0), [255, 238, 180], 1.0)
-        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32) + 0.5
-        pos = ((xx - 0.3 * U) / (1.3 * U)) % 1.0
-        gap = ((pos < 0.12) | (pos > 0.92)) & (yy >= 5.0 * U)
-        g = np.where(gap[..., None], np.array([205, 72, 16], np.float32)[None, None, :], g)
+        for ex in (w * 0.30, w * 0.70):
+            g = blend(g, ellipse_mask(w, h, ex, 3.1 * U, 0.9 * U, 0.7 * U, soft=4), [255, 140, 50], 0.5)
+            g = blend(g, ellipse_mask(w, h, ex, 3.1 * U, 0.5 * U, 0.36 * U, soft=1.0), [255, 238, 180], 1.0)
     if part == "jaw" and face == "top":
         g = blend(g, np.ones((h, w), np.float32), [130, 42, 10], 0.65)
-    if part == "head" and face == "bottom":
-        g = blend(g, np.ones((h, w), np.float32), [110, 34, 8], 0.5)
-    if (part in SPINE or part == "hips") and face == "back":
-        # celah membara di antara tulang punggung
-        xx = np.mgrid[0:h, 0:w][1].astype(np.float32)
-        band = np.clip(1 - np.abs(np.abs(xx - w / 2) - 2.0 * U) / (0.35 * U), 0, 1)
-        g = blend(g, band, [210, 70, 20], 0.6)
+    if part in ("s1", "s2", "s3", "s4") and face == "front":
+        # rongga perut membara redup (Rod Reis sangat panas)
+        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32) + 0.5
+        inner = np.minimum.reduce([xx, w - xx, yy, h - yy])
+        m = np.clip((inner - 2.2 * U) / (2.0 * U), 0, 1) * (0.5 + 0.5 * value_noise(xx / 5.0, yy / 5.0))
+        g = blend(g, m, [150, 46, 12], 0.55)
     return g
 
 
