@@ -385,5 +385,6 @@ Tafsiran: "Perbarui" = (a) visual nuklir dibuat mirip video 1, (b) model/texture
 - Perintah `/titankolosal ymir`. Entity id 2 "TitanYmir". Lang EN/ID ditambah.
 
 ## Status update 6
-- [ ] Build
+- [x] Build SUKSES (Actions run 48034068438, commit a9f75a1)
+  Download: https://github.com/rahma450450-ops/titan-kolosal-60m-1-7-10/actions/runs/48034068438 -> Artifacts
 - [ ] User tes in-game
