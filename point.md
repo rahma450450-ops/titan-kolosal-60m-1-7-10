@@ -388,3 +388,14 @@ Tafsiran: "Perbarui" = (a) visual nuklir dibuat mirip video 1, (b) model/texture
 - [x] Build SUKSES (Actions run 48034068438, commit a9f75a1)
   Download: https://github.com/rahma450450-ops/titan-kolosal-60m-1-7-10/actions/runs/48034068438 -> Artifacts
 - [ ] User tes in-game
+
+---
+
+# Cara download (masalah: "link enggak ada download-nya")
+- Penyebab: bagian Artifacts di halaman Actions cuma muncul kalau sudah login GitHub, dan sering tidak tampil di HP.
+- Solusi: workflow `.github/workflows/build.yml` sekarang juga mengunggah JAR ke GitHub Release "terbaru"
+  (`permissions: contents: write`, tag `terbaru` di-force ke commit terakhir, asset diganti `--clobber`).
+- **Link download langsung (tanpa login, selalu versi terbaru):**
+  https://github.com/rahma450450-ops/titan-kolosal-60m-1-7-10/releases/download/terbaru/TitanKolosal60M-1.7.10.jar
+- Halaman rilis: https://github.com/rahma450450-ops/titan-kolosal-60m-1-7-10/releases/tag/terbaru
+- File .jar (1,1 MB) taruh di `.minecraft/mods` (Forge 1.7.10). JANGAN diekstrak.
