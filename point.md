@@ -425,3 +425,4 @@ fokus realistis: air, bayangan, langit. "G99" tidak jelas -> diabaikan (tanyakan
 - Download: zip ikut diunggah otomatis ke Release "terbaru":
   https://github.com/rahma450450-ops/titan-kolosal-60m-1-7-10/releases/download/terbaru/RealistikSuperMax-1.7.10.zip
   Taruh zip (jangan diekstrak) di `.minecraft/shaderpacks`, pilih di Options > Shaders.
+- [x] Build SUKSES (run 48038637968); zip 25 KB ada di Release "terbaru". [ ] Belum dites user in-game.
