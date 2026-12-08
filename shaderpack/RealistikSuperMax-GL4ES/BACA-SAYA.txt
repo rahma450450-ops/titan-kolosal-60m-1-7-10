@@ -1,0 +1,16 @@
+REALISTIK SUPER MAX - GL4ES (Android: PojavLauncher / Amethyst, renderer GL4ES, mis. Helio G99)
+
+Versi ini dibuat khusus untuk renderer GL4ES (OpenGL 2.1 di atas OpenGL ES 2).
+Kalau pakai renderer Vulkan (Zink) atau PC, pakai RealistikSuperMax-1.7.10.zip (lebih lengkap).
+
+Isi: bayangan matahari/bulan, air berombak + pantulan langit + kilau matahari, langit siang/senja/malam
+dengan cakram matahari, bintang & bulan, daun bergoyang, kabut, tonemap ACES.
+
+CARA PASANG
+1. Forge 1.7.10 + GLSL Shaders Mod 1.7.10 (ShadersModCore 2.3.x karyonix) di folder mods.
+2. Taruh RealistikSuperMax-GL4ES-1.7.10.zip (JANGAN diekstrak) di folder .minecraft/shaderpacks.
+3. Options > Shaders > pilih RealistikSuperMax-GL4ES.
+
+FPS RENDAH?
+Buka zip, di file shaders/*.fsh hapus baris "#define SHADOWS" (bayangan mati, FPS naik banyak),
+atau ganti shadowMapResolution = 512 dan shadowDistance = 64.0 di shadow.fsh dan file gbuffers_*.fsh.

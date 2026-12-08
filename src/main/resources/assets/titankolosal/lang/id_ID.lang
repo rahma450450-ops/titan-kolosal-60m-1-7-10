@@ -1,0 +1,12 @@
+itemGroup.tabTitanKolosal=Titan Kolosal 60M
+entity.titankolosal.TitanKolosal.name=Titan Kolosal
+item.titanSpawner.name=Kristal Pemanggil Titan Kolosal
+item.titanSerum.name=Serum Titan Kolosal
+item.odmBlade.name=Pedang ODM Anti-Titan
+death.attack.titanBlast=%1$s hancur oleh ledakan transformasi %2$s
+death.attack.titanSteam=%1$s terebus uap panas %2$s
+entity.titankolosal.TitanRodReis.name=Titan Rod Reis
+item.rodReisSpawner.name=Kristal Pemanggil Titan Rod Reis
+death.attack.titanHeat=%1$s matang terpanggang panas tubuh titan
+entity.titankolosal.TitanYmir.name=Titan Ymir Fritz
+item.ymirSpawner.name=Relik Pemanggil Titan Ymir Fritz

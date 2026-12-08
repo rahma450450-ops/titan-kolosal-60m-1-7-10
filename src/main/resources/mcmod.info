@@ -1,0 +1,26 @@
+[
+{
+  "modid": "titankolosal",
+  "name": "Titan Kolosal 60M",
+  "description": "Titan Kolosal setinggi 60 meter. Ringan, texture HD, dan ledakan dahsyat saat transformasi. Bisa dipanggil sebagai titan liar atau kamu sendiri yang berubah jadi titan!",
+  "version": "${version}",
+  "mcversion": "${mcversion}",
+  "authorList": ["TitanKolosalDev"],
+  "credits": "",
+  "logoFile": "",
+  "screenshots": [],
+  "dependencies": []
+},
+{
+  "modid": "nuklir",
+  "name": "Nuklir",
+  "description": "Addon nuklir: bola api raksasa, gelombang kejut EMP, gelombang api 8 km/jam yang meratakan apa pun yang dilewati, awan jamur, dan radiasi panas.",
+  "version": "1.0.0",
+  "mcversion": "${mcversion}",
+  "authorList": ["TitanKolosalDev"],
+  "credits": "",
+  "logoFile": "",
+  "screenshots": [],
+  "dependencies": []
+}
+]
