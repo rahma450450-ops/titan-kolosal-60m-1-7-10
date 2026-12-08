@@ -116,6 +116,18 @@ Panggil pakai **Kristal Pemanggil Titan Rod Reis**
 Config `config/titankolosal.cfg` section `rodreis`:
 `rodReisHealth`, `rodReisDamage`, `rodReisSpeed`, `rodReisSlamRadius`, `rodReisStandCooldown`.
 
+Wujudnya (update 6, mengikuti video referensi): **badan kotak pipih berwarna daging pucat**, punggung penuh
+tulang rusuk + ruas tulang belakang, **perut terbuka** memperlihatkan rongga organ/usus, wajah kecil merah,
+lengan & kaki panjang kurus.
+
+## Titan Ymir Fritz
+
+Titan pertama, **60 blok**, wanita berambut pirang panjang, mata menyala biru muda.
+Badan, AI, tengkuk, injakan, uap panas, dan ledakan transformasinya sama dengan Titan Kolosal.
+
+Panggil pakai **Relik Pemanggil Titan Ymir Fritz**
+(resep: Blok Emas di 4 sudut, Tulang di 4 sisi, Nether Star di tengah) atau `/titankolosal ymir`.
+
 ### Ledakan besar (radius sampai 4 km)
 - Awan jamur (bawaan 800 m), bola api, dan dinding api terlihat sampai ~12 km, tidak terpotong jarak pandang.
 - Dentuman sampai belakangan sesuai kecepatan suara (dari 3 km sekitar 9 detik setelah kilatan).

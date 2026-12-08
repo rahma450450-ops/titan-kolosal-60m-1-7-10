@@ -349,7 +349,7 @@ Kunci config lama (`radiusKehancuranBlok`, `kawahPersenRadius`, `kawahKedalamanB
 
 ---
 
-# Update 6 — Perbarui sesuai video + Titan Ymir Fritz (SEDANG DIKERJAKAN)
+# Update 6 — Perbarui sesuai video + Titan Ymir Fritz
 
 Permintaan user (verbatim): "Perbarui Tambahkan titan ymir frizt" + 2 video referensi:
 1. Video ledakan nuklir (green screen): kubah bola api putih duduk di tanah + rok debu rendah melebar ->
@@ -361,3 +361,29 @@ Permintaan user (verbatim): "Perbarui Tambahkan titan ymir frizt" + 2 video refe
 
 Tafsiran: "Perbarui" = (a) visual nuklir dibuat mirip video 1, (b) model/texture Rod Reis mirip video 2,
 (c) tambah titan baru Ymir Fritz (Titan Pendiri: wanita, rambut panjang, tubuh tanpa kulit/otot terlihat).
+
+## Yang dikerjakan (update 6)
+### a. Nuklir seperti video 1 (proxy/ClientProxy.java nukeTick + NukeRender)
+- Bola api = KUBAH putih duduk di tanah (setengah bola) selama `fireballHold`, lalu terangkat (smoothstep 150q tick)
+  jadi kepala jamur yang masih menyala; partikel bola api ikut naik ke puncak awan.
+- Topi: awalnya api kuning->oranye (partikel glow, peluang = 1 - umur/(rise*0.75)), lalu asap coklat-hitam.
+- Bara oranye menyala di dalam topi gelap (glow additive, kelihatan menembus asap) sampai rise*2.6.
+- Batang lebih gelap coklat-abu; ujung atas batang membara saat masih muda.
+- Rok debu dasar lebih besar, coklat, menggumpal lebih tinggi; tepi awal membara oranye.
+### b. Rod Reis seperti video 2
+- Ruas punggung s1..s5 semua 24 lebar x 14 tebal (kotak pipih), kepala kecil 10x10x10, rahang 9x3x9,
+  lengan 6/5, kaki 6/5 (lebih kurus). Pose & panjang tidak diubah (supaya tidak melayang lagi).
+- Texture baru: daging pucat pink, rusuk melintang di punggung + ruas tulang belakang, perut s1..s4 =
+  satu rongga terbuka menyambung berisi usus (bingkai hanya kiri-kanan), wajah kecil merah, glow redup di rongga.
+### c. Titan Ymir Fritz (baru)
+- `EntityTitanYmir extends EntityTitanKolosal` (60 m, AI/tengkuk/uap/ledakan transformasi sama, suara lebih tinggi).
+- `ModelTitanYmir extends ModelTitanKolosal`: kotak diganti (ramping, pinggul lebar, dada), + rambut panjang
+  (atas, belakang 24 unit, samping kiri-kanan) anak dari kepala; rambut belakang tetap menjuntai saat kepala menunduk.
+- Texture `titan_ymir.png` (+glow mata biru muda) dari `tools/generate_assets.py` (`YMIR_BOXES`, `build_ymir`).
+- `RenderTitanKolosal` sekarang menerima nama texture (dipakai ulang untuk Ymir).
+- Item `ymir_spawner` (Relik Pemanggil Titan Ymir Fritz), resep: Blok Emas sudut, Tulang sisi, Nether Star tengah.
+- Perintah `/titankolosal ymir`. Entity id 2 "TitanYmir". Lang EN/ID ditambah.
+
+## Status update 6
+- [ ] Build
+- [ ] User tes in-game

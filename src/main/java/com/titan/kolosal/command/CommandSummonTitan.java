@@ -23,7 +23,7 @@ public class CommandSummonTitan extends CommandBase {
 
     @Override
     public String getCommandUsage(ICommandSender s) {
-        return "/titankolosal [liar|ubah|rodreis]";
+        return "/titankolosal [liar|ubah|rodreis|ymir]";
     }
 
     @Override
@@ -39,6 +39,21 @@ public class CommandSummonTitan extends CommandBase {
             EntityPlayerMP p = getCommandSenderAsPlayer(s);
             if (p.ridingEntity != null) throw new WrongUsageException("Turun dulu sebelum berubah!");
             ItemTitanSerum.transform(w, p);
+            return;
+        }
+        if ("ymir".equalsIgnoreCase(mode)) {
+            float yy = 0.0F;
+            double ax, ay, az;
+            if (s instanceof EntityPlayerMP) {
+                EntityPlayerMP pp = (EntityPlayerMP) s;
+                yy = pp.rotationYaw;
+                ax = pp.posX; ay = pp.posY; az = pp.posZ;
+            } else {
+                ChunkCoordinates cc = s.getPlayerCoordinates();
+                ax = cc.posX + 0.5D; ay = cc.posY; az = cc.posZ + 0.5D;
+            }
+            com.titan.kolosal.item.ItemYmirSpawner.spawn(w, ax, ay, az, yy);
+            s.addChatMessage(new ChatComponentText("Titan Ymir Fritz dipanggil!"));
             return;
         }
         if ("rodreis".equalsIgnoreCase(mode) || "rod".equalsIgnoreCase(mode)) {
@@ -74,6 +89,6 @@ public class CommandSummonTitan extends CommandBase {
     @Override
     @SuppressWarnings("rawtypes")
     public List addTabCompletionOptions(ICommandSender s, String[] args) {
-        return args.length == 1 ? getListOfStringsMatchingLastWord(args, "liar", "ubah", "rodreis") : null;
+        return args.length == 1 ? getListOfStringsMatchingLastWord(args, "liar", "ubah", "rodreis", "ymir") : null;
     }
 }

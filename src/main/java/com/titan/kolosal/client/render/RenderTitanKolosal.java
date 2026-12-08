@@ -19,15 +19,22 @@ import net.minecraft.util.ResourceLocation;
 
 @SideOnly(Side.CLIENT)
 public class RenderTitanKolosal extends RenderLiving {
-    private static final ResourceLocation TEX = new ResourceLocation(TitanKolosalMod.MODID, "textures/entity/titan_kolosal.png");
-    private static final ResourceLocation GLOW = new ResourceLocation(TitanKolosalMod.MODID, "textures/entity/titan_kolosal_glow.png");
+    private final ResourceLocation TEX;
+    private final ResourceLocation GLOW;
     /** 1 unit model = K blok → skala GL = 16 * K. */
     private static final float BASE_SCALE = (float) (16.0D * EntityTitanKolosal.K);
 
     private final ModelTitanKolosal titanModel;
 
     public RenderTitanKolosal(ModelTitanKolosal model) {
+        this(model, "titan_kolosal");
+    }
+
+    /** texName: nama file di textures/entity (tanpa .png); glow memakai texName + "_glow". */
+    public RenderTitanKolosal(ModelTitanKolosal model, String texName) {
         super(model, 4.0F);
+        this.TEX = new ResourceLocation(TitanKolosalMod.MODID, "textures/entity/" + texName + ".png");
+        this.GLOW = new ResourceLocation(TitanKolosalMod.MODID, "textures/entity/" + texName + "_glow.png");
         this.titanModel = model;
         this.setRenderPassModel(model);
     }

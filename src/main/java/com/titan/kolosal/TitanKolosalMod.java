@@ -48,6 +48,7 @@ public class TitanKolosalMod {
     public static Item itemTitanSerum;
     public static Item itemOdmBlade;
     public static Item itemRodReisSpawner;
+    public static Item itemYmirSpawner;
 
     /** Panas tubuh Rod Reis. Damage api, jadi Potion Fire Resistance melindungi. */
     public static final net.minecraft.util.DamageSource DMG_HEAT =
@@ -77,6 +78,9 @@ public class TitanKolosalMod {
         itemRodReisSpawner = new ItemRodReisSpawner().setUnlocalizedName("rodReisSpawner")
                 .setTextureName(MODID + ":rodreis_spawner").setCreativeTab(TAB_TITAN);
         GameRegistry.registerItem(itemRodReisSpawner, "rodreis_spawner");
+        itemYmirSpawner = new com.titan.kolosal.item.ItemYmirSpawner().setUnlocalizedName("ymirSpawner")
+                .setTextureName(MODID + ":ymir_spawner").setCreativeTab(TAB_TITAN);
+        GameRegistry.registerItem(itemYmirSpawner, "ymir_spawner");
 
         network = NetworkRegistry.INSTANCE.newSimpleChannel(MODID);
         network.registerMessage(PacketTitan.Handler.class, PacketTitan.class, 0, Side.SERVER);
@@ -87,6 +91,7 @@ public class TitanKolosalMod {
         // tracking range 160, update tiap 2 tick, kirim velocity
         EntityRegistry.registerModEntity(EntityTitanKolosal.class, "TitanKolosal", 0, this, 160, 2, true);
         EntityRegistry.registerModEntity(EntityTitanRodReis.class, "TitanRodReis", 1, this, 160, 2, true);
+        EntityRegistry.registerModEntity(com.titan.kolosal.entity.EntityTitanYmir.class, "TitanYmir", 2, this, 160, 2, true);
 
         GameRegistry.addRecipe(new ItemStack(itemTitanSpawner), "RGR", "GNG", "RGR",
                 'R', Blocks.redstone_block, 'G', Items.ghast_tear, 'N', Items.diamond);
@@ -94,6 +99,8 @@ public class TitanKolosalMod {
                 'B', Items.blaze_powder, 'G', Items.gold_ingot, 'L', Items.glass_bottle, 'E', Items.emerald);
         GameRegistry.addRecipe(new ItemStack(itemOdmBlade), "  I", " I ", "S  ",
                 'I', Items.iron_ingot, 'S', Items.stick);
+        GameRegistry.addRecipe(new ItemStack(itemYmirSpawner), "GBG", "BNB", "GBG",
+                'G', Blocks.gold_block, 'B', Items.bone, 'N', Items.nether_star);
         GameRegistry.addRecipe(new ItemStack(itemRodReisSpawner), "BGB", "GNG", "BGB",
                 'B', Items.bone, 'G', Items.ghast_tear, 'N', Items.nether_star);
 

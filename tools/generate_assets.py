@@ -610,6 +610,7 @@ def _main():
     build_steam()
     build_items()
     build_rodreis()
+    build_ymir()
     print("Aset dibuat di", os.path.normpath(ASSETS))
 
 
@@ -680,7 +681,7 @@ def ribs(col, pitch, axis_x=False, strength=0.85):
     return blend(col, groove, F_DARK * 0.62, 0.8)
 
 
-def cavity(w, h, frame):
+def cavity(w, h, frame, top=False, bottom=False):
     """Perut terbuka: rongga gelap berisi usus melingkar, dibingkai daging."""
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32) + 0.5
     col = np.zeros((h, w, 3), np.float32) + CAVITY
@@ -690,7 +691,13 @@ def cavity(w, h, frame):
     t = np.clip(tube, 0, 1) ** 0.7
     col = lerp3(CAVITY, ORGAN, t)
     col = blend(col, np.clip(tube - 0.75, 0, 1) * 4, ORGAN_HI, 0.7)
-    inner = np.minimum.reduce([xx, w - xx, yy, h - yy])
+    # rongga menyambung antar ruas: bingkai hanya di kiri-kanan (+ atas/bawah di ujung rongga)
+    edges = [xx, w - xx]
+    if top:
+        edges.append(yy)
+    if bottom:
+        edges.append(h - yy)
+    inner = np.minimum.reduce(edges)
     shade = np.clip(inner / (frame * 2.0), 0.35, 1.0)
     col = col * shade[..., None]
     fr = flesh(w, h, bundle=6)
@@ -706,7 +713,7 @@ def rod_face(part, face, w, h):
     if part in SPINE or part == "hips":
         if face == "back":
             # punggung: deretan tulang rusuk + ruas tulang belakang di tengah
-            col = ribs(flesh(w, h, angle=90, bundle=7), 2.3 * U)
+            col = ribs(flesh(w, h, angle=90, bundle=7), 3.0 * U, strength=0.7)
             xx = np.mgrid[0:h, 0:w][1].astype(np.float32)
             yy = np.mgrid[0:h, 0:w][0].astype(np.float32)
             spine = np.clip(1 - np.abs(xx - w / 2) / (1.6 * U), 0, 1)
@@ -716,14 +723,14 @@ def rod_face(part, face, w, h):
             return ao(col, edge=1.6 * U, top_light=0.05)
         if face == "front":
             if part in ("s1", "s2", "s3", "s4"):
-                return ao(cavity(w, h, 2.2 * U), edge=1.0 * U, top_light=0)
+                return cavity(w, h, 2.2 * U, top=part == "s4", bottom=part == "s1")
             if part == "hips":
                 return ao(ribs(flesh(w, h, bundle=6), 2.0 * U, strength=0.4) * 0.92, edge=1.4 * U)
             # dada atas
             col = ribs(flesh(w, h, bundle=7), 2.4 * U, strength=0.55)
             return ao(col, edge=1.4 * U)
         if face in ("left", "right"):
-            col = ribs(flesh(w, h, angle=90, bundle=6), 2.3 * U)
+            col = ribs(flesh(w, h, angle=90, bundle=6), 3.0 * U, strength=0.45)
             return ao(col, edge=1.2 * U)
         return ao(flesh(w, h, angle=45, bundle=7) * (0.95 if face == "top" else 0.8), edge=1.2 * U, top_light=0)
 
@@ -802,7 +809,7 @@ def rod_glow(part, face, w, h):
     if part in ("s1", "s2", "s3", "s4") and face == "front":
         # rongga perut membara redup (Rod Reis sangat panas)
         yy, xx = np.mgrid[0:h, 0:w].astype(np.float32) + 0.5
-        inner = np.minimum.reduce([xx, w - xx, yy, h - yy])
+        inner = np.minimum(xx, w - xx)
         m = np.clip((inner - 2.2 * U) / (2.0 * U), 0, 1) * (0.5 + 0.5 * value_noise(xx / 5.0, yy / 5.0))
         g = blend(g, m, [150, 46, 12], 0.55)
     return g
@@ -851,6 +858,230 @@ def build_rodreis():
         img[py, px] = (232, 226, 198, 255)
     img = outline(img, (26, 12, 22, 255))
     Image.fromarray(img, "RGBA").save(os.path.join(ASSETS, "items", "rodreis_spawner.png"))
+
+
+# ===================================================================== Titan Ymir Fritz
+
+# (u, v, w, h, d) — harus sama persis dengan ModelTitanYmir.java (atlas 128x128 unit)
+YMIR_BOXES = {
+    "head": (0, 0, 8, 9, 8),
+    "jaw": (36, 0, 7, 2, 6),
+    "neck": (66, 0, 5, 4, 5),
+    "bust": (96, 0, 12, 5, 2),
+    "chest": (0, 18, 15, 13, 8),
+    "abdomen": (54, 18, 11, 9, 6),
+    "shoulder": (88, 18, 5, 4, 5),
+    "pelvis": (0, 41, 15, 5, 8),
+    "upper_arm": (48, 41, 4, 16, 4),
+    "forearm": (66, 41, 3, 15, 3),
+    "hand": (80, 41, 3, 5, 4),
+    "thigh": (98, 41, 6, 13, 6),
+    "shin": (0, 62, 4, 10, 4),
+    "foot": (20, 62, 4, 2, 7),
+    "hair_top": (0, 80, 9, 3, 10),
+    "hair_back": (40, 80, 10, 24, 3),
+    "hair_side": (68, 80, 1, 13, 6),
+}
+
+S_DARK = np.array([146, 100, 82], np.float32)
+S_BASE = np.array([214, 172, 144], np.float32)
+S_HIGH = np.array([242, 212, 186], np.float32)
+HAIR_D = np.array([104, 80, 50], np.float32)
+HAIR_B = np.array([190, 158, 104], np.float32)
+HAIR_H = np.array([236, 212, 158], np.float32)
+
+
+def check_layout(boxes, size):
+    used = np.zeros((size, size), bool)
+    for part, (u, v, w, h, d) in boxes.items():
+        bw, bh = 2 * d + 2 * w, d + h
+        assert u + bw <= size and v + bh <= size, f"{part} keluar atlas"
+        area = used[v:v + bh, u:u + bw]
+        assert not area.any(), f"{part} bertabrakan dengan kotak lain"
+        area[:] = True
+
+
+def skin(w, h, angle=0.0, bundle=10.0):
+    """Kulit pucat dengan lekuk otot samar di bawahnya."""
+    col = muscle(w, h, angle=angle, bundle=bundle)
+    t = np.clip((col[..., 0] - DARK[0]) / (HIGH[0] - DARK[0]), 0, 1)
+    t = 0.52 + 0.18 * (t - 0.5) + 0.16 * (smooth_noise(w, h, 12) - 0.5)
+    return np.where(t[..., None] < 0.5, lerp3(S_DARK, S_BASE, t / 0.5), lerp3(S_BASE, S_HIGH, (t - 0.5) / 0.5))
+
+
+def hair(w, h, vertical=True):
+    """Helai rambut panjang: garis-garis memanjang dengan kilau lembut."""
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    off = RNG.uniform(0, 300)
+    a = xx if vertical else yy
+    b = yy if vertical else xx
+    strand = value_noise(a / 1.4 + off, b / 40.0)
+    clump = value_noise(a / 7.0 + off, b / 60.0)
+    t = np.clip(0.25 + 0.5 * strand + 0.35 * (clump - 0.5), 0, 1)
+    col = np.where(t[..., None] < 0.5, lerp3(HAIR_D, HAIR_B, t / 0.5), lerp3(HAIR_B, HAIR_H, (t - 0.5) / 0.5))
+    sheen = np.exp(-((b / max(1, h if vertical else w) - 0.22) / 0.06) ** 2)
+    return blend(col, sheen * (0.5 + 0.5 * strand), HAIR_H, 0.35)
+
+
+def ymir_face(part, face, w, h):
+    U = D
+    if part.startswith("hair"):
+        col = hair(w, h, vertical=face not in ("top", "bottom"))
+        if part == "hair_back" and face == "back":
+            # ujung rambut sedikit bergerigi
+            yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+            tip = yy > h - (1.2 + 1.0 * value_noise(xx / 3.0, 0.5)) * U
+            col = np.where(tip[..., None], col * 0.75, col)
+        return ao(col, edge=0.8 * U, top_light=0.18)
+
+    if part == "head":
+        if face in ("top", "back"):
+            return ao(hair(w, h, vertical=face == "back"), edge=0.8 * U)
+        col = skin(w, h, bundle=6)
+        if face == "front":
+            # poni: rambut menutupi dahi, belah di tengah
+            yy, xx = np.mgrid[0:h, 0:w].astype(np.float32) + 0.5
+            fringe = yy < (1.6 + 0.9 * np.abs(xx - w / 2) / (w / 2)) * U
+            col = np.where(fringe[..., None], hair(w, h), col)
+            # mata cekung yang menyala pucat
+            for ex in (w * 0.30, w * 0.70):
+                col = blend(col, ellipse_mask(w, h, ex, 3.6 * U, 1.3 * U, 0.8 * U, soft=4), S_DARK * 0.45, 0.9)
+                col = blend(col, ellipse_mask(w, h, ex, 3.65 * U, 0.6 * U, 0.34 * U, soft=1.0), [226, 244, 246], 1.0)
+                col = blend(col, ellipse_mask(w, h, ex, 3.7 * U, 0.2 * U, 0.2 * U, soft=0.8), [40, 70, 80], 1.0)
+            # hidung
+            col = blend(col, line_mask(w, h, w / 2, 4.0 * U, w / 2, 5.6 * U, 0.8 * U), S_HIGH, 0.5)
+            col = blend(col, ellipse_mask(w, h, w / 2, 5.8 * U, 0.8 * U, 0.35 * U, soft=1.5), S_DARK, 0.6)
+            # senyum titan: pipi tanpa kulit, gigi terlihat sampai ke samping
+            col = blend(col, ellipse_mask(w, h, w * 0.16, 7.2 * U, 0.9 * U, 0.7 * U, soft=3), BASE, 0.8)
+            col = blend(col, ellipse_mask(w, h, w * 0.84, 7.2 * U, 0.9 * U, 0.7 * U, soft=3), BASE, 0.8)
+            col = teeth_row(col, 6.9 * U, 7.6 * U, x0=w * 0.14, x1=w * 0.86, tooth=0.7)
+            return ao(col, edge=0.9 * U)
+        if face in ("left", "right"):
+            yy, xx = np.mgrid[0:h, 0:w].astype(np.float32) + 0.5
+            # rambut menutupi bagian belakang sisi kepala
+            back = xx > w * 0.45 if face == "left" else xx < w * 0.55
+            col = np.where((back | (yy < 2.0 * U))[..., None], hair(w, h), col)
+            col = blend(col, ellipse_mask(w, h, w * (0.18 if face == "left" else 0.82), 7.2 * U, 1.6 * U, 1.0 * U, soft=3), BASE, 0.85)
+            return ao(col, edge=0.9 * U)
+        return ao(col * 0.8, edge=0.9 * U)
+
+    if part == "jaw":
+        col = skin(w, h, bundle=5)
+        if face in ("front", "left", "right"):
+            col = teeth_row(col, 0, 0.6 * U, x0=w * 0.1, x1=w * 0.9, tooth=0.7, gum_top=False)
+        if face == "top":
+            col = np.full((h, w, 3), [96, 28, 30], np.float32)
+        return ao(col, edge=0.6 * U)
+
+    if part == "neck":
+        col = skin(w, h, bundle=5)
+        if face == "back":
+            # TENGKUK: titik lemah
+            yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+            diamond = 1.0 - (np.abs(xx + 0.5 - w / 2) / (w * 0.44) + np.abs(yy + 0.5 - h / 2) / (h * 0.46))
+            col = blend(col, np.clip(diamond * 6, 0, 1), [236, 190, 168], 0.8)
+            col = blend(col, np.clip(diamond * 6 - 3, 0, 1), [196, 84, 70], 0.55)
+        if face == "front":
+            col = blend(col, line_mask(w, h, w * 0.3, 0, w * 0.45, h, 0.6 * U), S_DARK, 0.35)
+            col = blend(col, line_mask(w, h, w * 0.7, 0, w * 0.55, h, 0.6 * U), S_DARK, 0.35)
+        return ao(col, edge=0.8 * U)
+
+    if part == "chest":
+        col = skin(w, h, bundle=9)
+        if face == "front":
+            # tulang selangka
+            col = blend(col, line_mask(w, h, w * 0.08, 1.2 * U, w * 0.45, 1.8 * U, 0.7 * U), S_HIGH, 0.6)
+            col = blend(col, line_mask(w, h, w * 0.92, 1.2 * U, w * 0.55, 1.8 * U, 0.7 * U), S_HIGH, 0.6)
+            col = blend(col, line_mask(w, h, w / 2, 9.0 * U, w / 2, h, 0.7 * U), S_DARK, 0.3)
+        if face == "back":
+            col = blend(col, line_mask(w, h, w / 2, 0, w / 2, h, 0.8 * U), S_DARK, 0.35)
+            for sx in (0.3, 0.7):
+                col = blend(col, ellipse_mask(w, h, w * sx, 4.0 * U, 2.5 * U, 2.0 * U, soft=8), S_HIGH, 0.3)
+        return ao(col, edge=1.4 * U)
+
+    if part == "bust":
+        col = skin(w, h, bundle=8)
+        if face == "front":
+            for sx in (0.27, 0.73):
+                col = blend(col, ellipse_mask(w, h, w * sx, h * 0.45, w * 0.22, h * 0.48, soft=6), S_HIGH, 0.4)
+            col = blend(col, line_mask(w, h, w / 2, 0, w / 2, h, 0.6 * U), S_DARK, 0.5)
+        return ao(col, edge=0.6 * U)
+
+    if part == "abdomen":
+        col = skin(w, h, bundle=8)
+        if face == "front":
+            col = blend(col, line_mask(w, h, w / 2, 0, w / 2, h * 0.8, 0.5 * U), S_DARK, 0.3)
+            col = blend(col, ellipse_mask(w, h, w / 2, h * 0.62, 0.45 * U, 0.6 * U, soft=1.2), S_DARK * 0.7, 0.8)
+        return ao(col, edge=1.2 * U)
+
+    if part == "pelvis":
+        return ao(skin(w, h, bundle=8) * (0.92 if face == "bottom" else 1.0), edge=1.0 * U)
+
+    if part in ("upper_arm", "forearm", "thigh", "shin", "shoulder"):
+        col = skin(w, h, bundle=6)
+        if part in ("forearm", "shin") and face == "front":
+            col = blend(col, line_mask(w, h, w / 2, 0, w / 2, h, 0.6 * U), S_HIGH, 0.35)
+        return ao(col, edge=0.9 * U)
+
+    if part in ("hand", "foot"):
+        col = skin(w, h, bundle=4)
+        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+        if face == "front" or (part == "hand" and face in ("left", "right")):
+            seg = ((xx / (w / 4.0)) % 1.0)
+            col = np.where(((seg < 0.14) & (yy > h * 0.35))[..., None], (S_DARK * 0.8)[None, None, :], col)
+        return ao(col, edge=0.6 * U)
+
+    return ao(skin(w, h))
+
+
+def ymir_glow(part, face, w, h):
+    U = D
+    g = np.zeros((h, w, 3), np.float32)
+    if part == "head" and face == "front":
+        for ex in (w * 0.30, w * 0.70):
+            g = blend(g, ellipse_mask(w, h, ex, 3.65 * U, 1.0 * U, 0.6 * U, soft=4), [60, 170, 220], 0.55)
+            g = blend(g, ellipse_mask(w, h, ex, 3.65 * U, 0.6 * U, 0.34 * U, soft=1.0), [200, 250, 255], 1.0)
+    return g
+
+
+def build_ymir():
+    check_layout(YMIR_BOXES, TW)
+    tex = np.zeros((TH * D, TW * D, 4), np.float32)
+    glow = np.zeros((TH * D, TW * D, 4), np.float32)
+    for part, (u, v, w, h, d) in YMIR_BOXES.items():
+        for face, (fu, fv, fw, fh) in face_rects(u, v, w, h, d).items():
+            pw, ph = int(fw * D), int(fh * D)
+            if pw <= 0 or ph <= 0:
+                continue
+            col = ymir_face(part, face, pw, ph)
+            col = col * (0.97 + 0.06 * RNG.random()) + (RNG.random((ph, pw, 1)) - 0.5) * 5
+            x0, y0 = int(fu * D), int(fv * D)
+            tex[y0:y0 + ph, x0:x0 + pw, :3] = col
+            tex[y0:y0 + ph, x0:x0 + pw, 3] = 255
+            glow[y0:y0 + ph, x0:x0 + pw, :3] = ymir_glow(part, face, pw, ph)
+            glow[y0:y0 + ph, x0:x0 + pw, 3] = 255
+    out = Image.fromarray(np.clip(tex, 0, 255).astype(np.uint8), "RGBA")
+    rgb = out.convert("RGB").filter(ImageFilter.UnsharpMask(radius=1.2, percent=50, threshold=2))
+    out = Image.merge("RGBA", (*rgb.split(), out.split()[3]))
+    out.save(os.path.join(ASSETS, "entity", "titan_ymir.png"), optimize=True)
+    Image.fromarray(np.clip(glow, 0, 255).astype(np.uint8), "RGBA").save(
+        os.path.join(ASSETS, "entity", "titan_ymir_glow.png"), optimize=True)
+
+    # ikon: relik emas dengan helai rambut pirang
+    img = np.zeros((16, 16, 4), np.uint8)
+    yy, xx = np.mgrid[0:16, 0:16].astype(np.float32) + 0.5
+    orb = ((xx - 8) ** 2 + (yy - 8) ** 2) <= 30
+    col = np.zeros((16, 16, 3), np.float32) + (176, 136, 52)
+    col[(xx + yy) < 14] = (232, 200, 104)
+    col[(xx + yy) > 19] = (120, 86, 30)
+    img[orb, :3] = col[orb].astype(np.uint8)
+    img[orb, 3] = 255
+    for (px, py) in ((6, 7), (10, 7)):
+        img[py, px] = (200, 250, 255, 255)
+    for i in range(5):
+        img[9 + i // 2, 4 + i * 2] = (236, 212, 158, 255)
+    img = outline(img, (40, 26, 8, 255))
+    Image.fromarray(img, "RGBA").save(os.path.join(ASSETS, "items", "ymir_spawner.png"))
 
 
 if __name__ == "__main__":

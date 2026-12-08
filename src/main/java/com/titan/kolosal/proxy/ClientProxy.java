@@ -29,6 +29,8 @@ public class ClientProxy extends CommonProxy {
     public void init() {
         RenderingRegistry.registerEntityRenderingHandler(EntityTitanKolosal.class, new RenderTitanKolosal(new ModelTitanKolosal()));
         RenderingRegistry.registerEntityRenderingHandler(EntityTitanRodReis.class, new RenderTitanRodReis(new ModelTitanRodReis()));
+        RenderingRegistry.registerEntityRenderingHandler(com.titan.kolosal.entity.EntityTitanYmir.class,
+                new RenderTitanKolosal(new com.titan.kolosal.client.model.ModelTitanYmir(), "titan_ymir"));
         CameraShake.init();
         ClientEvents ev = new ClientEvents();
         MinecraftForge.EVENT_BUS.register(ev);
