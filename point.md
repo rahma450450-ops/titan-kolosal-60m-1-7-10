@@ -442,3 +442,4 @@ Keluhan user (screenshot PojavLauncher): "kalo render vulkan bisa tapi ini rende
   Semua 26 file lolos glslangValidator GLSL 120, dan semua .fsh lolos juga sebagai GLSL ES 1.00.
 - Download: https://github.com/rahma450450-ops/titan-kolosal-60m-1-7-10/releases/download/terbaru/RealistikSuperMax-GL4ES-1.7.10.zip
 - Pack lama (deferred, lebih lengkap) tetap untuk Vulkan/Zink & PC: RealistikSuperMax-1.7.10.zip
+- [x] Build SUKSES, zip GL4ES ada di Release 'terbaru'. [ ] Belum dites user di HP.
