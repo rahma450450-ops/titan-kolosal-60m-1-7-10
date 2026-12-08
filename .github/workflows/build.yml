@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -30,3 +33,19 @@ jobs:
         with:
           name: TitanKolosal60M-1.7.10-JAR
           path: build/libs/*.jar
+
+      # Link download langsung tanpa login (Artifacts di atas hanya terlihat kalau login,
+      # dan sering tidak muncul di HP). Release "terbaru" selalu diganti dengan JAR build terakhir.
+      - name: Publish ke Release "terbaru"
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp build/libs/TitanKolosal60M-1.7.10-2.0.0.jar TitanKolosal60M-1.7.10.jar
+          git tag -f terbaru
+          git push -f origin terbaru
+          gh release view terbaru >/dev/null 2>&1 || gh release create terbaru \
+            --title "Download Mod Terbaru (Titan Kolosal + Nuklir, Forge 1.7.10)" \
+            --notes "Klik file TitanKolosal60M-1.7.10.jar di bawah untuk download, lalu taruh di folder .minecraft/mods. Selalu diperbarui otomatis tiap build." \
+            --latest
+          gh release upload terbaru TitanKolosal60M-1.7.10.jar --clobber
