@@ -426,3 +426,19 @@ fokus realistis: air, bayangan, langit. "G99" tidak jelas -> diabaikan (tanyakan
   https://github.com/rahma450450-ops/titan-kolosal-60m-1-7-10/releases/download/terbaru/RealistikSuperMax-1.7.10.zip
   Taruh zip (jangan diekstrak) di `.minecraft/shaderpacks`, pilih di Options > Shaders.
 - [x] Build SUKSES (run 48038637968); zip 25 KB ada di Release "terbaru". [ ] Belum dites user in-game.
+
+---
+
+# Update 7b — Shader hitam di renderer GL4ES (Android), jalan di Vulkan/Zink
+Keluhan user (screenshot PojavLauncher): "kalo render vulkan bisa tapi ini render enggak bisa" -> blok hitam, langit muncul.
+- "Render G4las 2.1" = renderer **GL4ES** (OpenGL 2.1 di atas GLES2), "G99" = chip HP **Helio G99** (Mali-G57).
+- Penyebab: pack biasa = deferred, menulis 3 buffer (MRT: warna, normal, lightmap). GL4ES/GLES2 cuma 1 buffer
+  -> normal & lightmap kosong -> semua blok tanpa cahaya = hitam. Buffer HDR 16-bit juga jatuh ke 8-bit.
+- Solusi: pack baru **RealistikSuperMax-GL4ES** (`tools/generate_shaderpack_gl4es.py`, `shaderpack/RealistikSuperMax-GL4ES/`):
+  FORWARD rendering, 1 buffer 8-bit: cahaya + bayangan (4 sampel, 1024px, 96 blok) + kabut + air (ombak, fresnel
+  pantulan langit, kilau) + tonemap ACES dihitung langsung di gbuffers; langit dihitung per piksel di skybasic;
+  tanpa composite (lebih ringan untuk HP). Bayangan bisa dimatikan: hapus `#define SHADOWS`.
+- Aturan GLSL ES: tanpa konversi int->float otomatis, tanpa array constructor, tanpa mat3(mat4).
+  Semua 26 file lolos glslangValidator GLSL 120, dan semua .fsh lolos juga sebagai GLSL ES 1.00.
+- Download: https://github.com/rahma450450-ops/titan-kolosal-60m-1-7-10/releases/download/terbaru/RealistikSuperMax-GL4ES-1.7.10.zip
+- Pack lama (deferred, lebih lengkap) tetap untuk Vulkan/Zink & PC: RealistikSuperMax-1.7.10.zip

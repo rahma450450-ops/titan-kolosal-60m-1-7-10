@@ -49,4 +49,5 @@ jobs:
             --notes "Klik file TitanKolosal60M-1.7.10.jar di bawah untuk download, lalu taruh di folder .minecraft/mods. Selalu diperbarui otomatis tiap build." \
             --latest
           (cd shaderpack/RealistikSuperMax && zip -r -q ../../RealistikSuperMax-1.7.10.zip shaders BACA-SAYA.txt)
-          gh release upload terbaru TitanKolosal60M-1.7.10.jar RealistikSuperMax-1.7.10.zip --clobber
+          (cd shaderpack/RealistikSuperMax-GL4ES && zip -r -q ../../RealistikSuperMax-GL4ES-1.7.10.zip shaders BACA-SAYA.txt)
+          gh release upload terbaru TitanKolosal60M-1.7.10.jar RealistikSuperMax-1.7.10.zip RealistikSuperMax-GL4ES-1.7.10.zip --clobber
