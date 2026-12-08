@@ -399,3 +399,29 @@ Tafsiran: "Perbarui" = (a) visual nuklir dibuat mirip video 1, (b) model/texture
   https://github.com/rahma450450-ops/titan-kolosal-60m-1-7-10/releases/download/terbaru/TitanKolosal60M-1.7.10.jar
 - Halaman rilis: https://github.com/rahma450450-ops/titan-kolosal-60m-1-7-10/releases/tag/terbaru
 - File .jar (1,1 MB) taruh di `.minecraft/mods` (Forge 1.7.10). JANGAN diekstrak.
+
+---
+
+# Update 7 — Shader pack 1.7.10 "Realistik Super Max"
+
+Permintaan user (verbatim): "Oi buatkan Shader 1.7.10 / Render G4las 2.1 / G99 / No bug / Realistic Super max / Water Dan shadow dan sky"
+
+Tafsiran: shader pack untuk Minecraft 1.7.10, GLSL 1.20 (= OpenGL 2.1, "G4las 2.1" dibaca GLSL 2.1),
+fokus realistis: air, bayangan, langit. "G99" tidak jelas -> diabaikan (tanyakan ke user kalau penting).
+
+- Butuh: Forge 1.7.10 + GLSL Shaders Mod (ShadersModCore 2.3.x karyonix). OptiFine 1.7.10 TIDAK bisa shader.
+- Sumber: `tools/generate_shaderpack.py` -> `shaderpack/RealistikSuperMax/shaders/` (30 file .vsh/.fsh) + `BACA-SAYA.txt`.
+  Kode bersama (langit/bayangan/ombak) disalin ke tiap file karena ShadersMod 1.7.10 tidak dukung #include.
+- Alur: gbuffers (albedo->colortex0, normal->colortex2, lightmap+material->colortex4) -> shadow (distorsi) ->
+  composite (cahaya deferred: matahari/bulan + bayangan PCF 12 sampel Poisson berotasi, ambient langit, obor,
+  benda menyala, kilau air, kabut + kabut tepi chunk, bawah air) -> composite1 (pantulan air SSR 30 langkah +
+  fallback langit + fresnel, god rays 28 sampel) -> final (bloom, exposure otomatis gua/malam, ACES, vignette).
+- Material (colortex4.b x5): 0 padat, 1 daun/tanaman, 2 menyala, 3 air, 4 tangan, 5 awan/garis.
+- Langit vanilla dibuang (kubah hitam), bintang & bulan dipertahankan, matahari digambar sendiri (cakram HDR).
+- Air: warna laut dalam, 6 gelombang sinus (normal dari posisi dunia), tidak membuat bayangan.
+- Daun bergoyang selalu; rumput/bunga hanya bila `mc_midTexCoord` didukung (kalau tidak: diam, tidak melayang).
+- Semua 30 file lolos glslangValidator (GLSL 120). Nilai langit/exposure disetel lewat pratinjau Python
+  (siang biru, senja oranye-ungu, malam gelap kebiruan). BELUM dites di Minecraft asli.
+- Download: zip ikut diunggah otomatis ke Release "terbaru":
+  https://github.com/rahma450450-ops/titan-kolosal-60m-1-7-10/releases/download/terbaru/RealistikSuperMax-1.7.10.zip
+  Taruh zip (jangan diekstrak) di `.minecraft/shaderpacks`, pilih di Options > Shaders.

@@ -1,0 +1,19 @@
+REALISTIK SUPER MAX - shader pack Minecraft 1.7.10 (GLSL 1.20 / OpenGL 2.1)
+
+Isi: bayangan matahari & bulan (lembut, 2048px), air dengan ombak + pantulan layar + kilau matahari,
+langit realistis (siang biru, senja oranye-ungu, malam gelap berbintang), sinar matahari (god rays),
+daun & rumput bergoyang, kabut udara, bloom, exposure otomatis (gua lebih terang), tonemap ACES.
+
+CARA PASANG
+1. Pasang Forge 1.7.10.
+2. Pasang "GLSL Shaders Mod" untuk 1.7.10 (ShadersModCore-v2.3.31-mc1.7.10-f.jar, buatan karyonix)
+   ke folder .minecraft/mods. (OptiFine 1.7.10 TIDAK punya fitur shader; boleh dipasang bersama.)
+3. Taruh file RealistikSuperMax-1.7.10.zip (JANGAN diekstrak) ke folder .minecraft/shaderpacks.
+4. Di game: Options > Shaders... > pilih RealistikSuperMax-1.7.10.zip.
+
+PENGATURAN
+Buka zip, edit bagian "PENGATURAN" di atas file shaders/composite.fsh, composite1.fsh, final.fsh:
+SUN_BRIGHTNESS, TORCH_BRIGHTNESS, FOG_DENSITY, SHADOW_SOFTNESS, EXPOSURE;
+hapus baris #define GODRAYS / WATER_REFLECTION / BLOOM untuk mematikan efek (FPS naik).
+Resolusi & jarak bayangan: shadowMapResolution / shadowDistance di shadow.fsh DAN composite.fsh.
+Kalau FPS rendah: shadowMapResolution = 1024 dan shadowDistance = 80.0.

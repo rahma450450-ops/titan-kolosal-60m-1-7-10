@@ -48,4 +48,5 @@ jobs:
             --title "Download Mod Terbaru (Titan Kolosal + Nuklir, Forge 1.7.10)" \
             --notes "Klik file TitanKolosal60M-1.7.10.jar di bawah untuk download, lalu taruh di folder .minecraft/mods. Selalu diperbarui otomatis tiap build." \
             --latest
-          gh release upload terbaru TitanKolosal60M-1.7.10.jar --clobber
+          (cd shaderpack/RealistikSuperMax && zip -r -q ../../RealistikSuperMax-1.7.10.zip shaders BACA-SAYA.txt)
+          gh release upload terbaru TitanKolosal60M-1.7.10.jar RealistikSuperMax-1.7.10.zip --clobber
