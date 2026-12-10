@@ -10,7 +10,7 @@ public class ModelBeast extends ModelBase {
     final int type;
     ModelRenderer body, neck, head, jaw, tailA, tailB;
     ModelRenderer[] legU = new ModelRenderer[6], legL = new ModelRenderer[6];
-    ModelRenderer scytheLU, scytheLL, scytheRU, scytheRL, abdomen, plate1, plate2, plate3, eyeL, eyeR;
+    ModelRenderer legRoot, scytheLU, scytheLL, scytheRU, scytheRL, abdomen, plate1, plate2, plate3, eyeL, eyeR;
 
     public ModelBeast(int type) {
         this.type = type;
@@ -64,9 +64,10 @@ public class ModelBeast extends ModelBase {
         scytheLL = box(scytheLU, 48, 40, 0, 0, 9, -0.5F, -10, -1, 1, 10, 2);
         scytheRU = box(body, 40, 24, -3, -1, -5, -1, -1, -1, 2, 2, 10);
         scytheRL = box(scytheRU, 48, 40, 0, 0, 9, -0.5F, -10, -1, 1, 10, 2);
-        float[][] p = {{-3, 2, 0}, {3, 2, 0}, {-3, 4, 4}, {3, 4, 4}};
+        legRoot = box(null, 0, 0, 0, 10, 0, 0, 0, 0, 0, 0, 0);
+        float[][] p = {{-2, 0, -3}, {2, 0, -3}, {-2, 0, 3}, {2, 0, 3}};
         for (int i = 0; i < 4; i++) {
-            legU[i] = box(body, 0, 44, p[i][0], p[i][1], p[i][2], -1, 0, -1, 2, 10, 2);
+            legU[i] = box(legRoot, 0, 44, p[i][0], p[i][1], p[i][2], -1, 0, -1, 2, 10, 2);
             legL[i] = box(legU[i], 8, 44, 0, 10, 0, -0.5F, 0, -0.5F, 1, 12, 1);
         }
     }
@@ -95,6 +96,7 @@ public class ModelBeast extends ModelBase {
     public void render(Entity e, float f, float f1, float f2, float f3, float f4, float s) {
         setRotationAngles(f, f1, f2, f3, f4, s, e);
         body.render(s);
+        if (legRoot != null) legRoot.render(s);
     }
 
     @Override
@@ -105,9 +107,10 @@ public class ModelBeast extends ModelBase {
             float ph = (i == 0 || i == 3) ? 0 : (float) Math.PI;
             float c = MathHelper.cos(a + ph);
             if (type == 1) {
-                legU[i].rotateAngleX = (i < 2 ? 0.6F : 1.2F) + c * 0.4F * sw;
-                legU[i].rotateAngleZ = (i % 2 == 0 ? 0.6F : -0.6F);
-                legL[i].rotateAngleX = -1.2F + MathHelper.sin(a + ph) * 0.3F * sw;
+                float side = i % 2 == 0 ? 1 : -1;
+                legU[i].rotateAngleZ = side * 1.2F;
+                legU[i].rotateAngleY = (i < 2 ? 0.5F : -0.5F) * side + c * 0.35F * sw;
+                legL[i].rotateAngleZ = -side * 0.7F + Math.max(0, MathHelper.sin(a + ph)) * 0.25F * sw * side;
             } else {
                 legU[i].rotateAngleX = c * 0.8F * sw;
                 legL[i].rotateAngleX = Math.max(0, MathHelper.sin(a + ph + 1.2F)) * 0.9F * sw;

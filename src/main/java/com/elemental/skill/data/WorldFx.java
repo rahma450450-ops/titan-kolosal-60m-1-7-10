@@ -45,7 +45,7 @@ public class WorldFx {
     /** Petir visual tanpa merusak/membakar; damage diberikan oleh skill hanya ke musuh. */
     public static class FakeBolt extends EntityLightningBolt {
         private int life = 0;
-        public FakeBolt(World w, double x, double y, double z) { super(w, x, y, z); }
+        public FakeBolt(World w, double x, double y, double z) { super(w, x, -40, z); setLocationAndAngles(x, y, z, 0, 0); }
         @Override
         public void onUpdate() {
             if (life == 0) worldObj.playSoundEffect(posX, posY, posZ, "ambient.weather.thunder", 4.0F, 0.9F + rand.nextFloat() * 0.2F);

@@ -97,7 +97,8 @@ public class ESEvents {
         ElementData d = ElementData.get(p);
         if (d.el() == null) return;
         boolean changed = false;
-        if (d.cooldown > 0) { d.cooldown--; if (d.cooldown == 0) changed = true; }
+        if (d.cooldown > 0) d.cooldown--;
+        for (int i = 0; i < d.cds.length; i++) if (d.cds[i] > 0) { d.cds[i]--; if (d.cds[i] == 0 && i == d.skill) changed = true; }
         boolean burnout = Skills.buffOf(p, "es_burnout") > 0;
         float cap = burnout ? d.maxEnergy() * 0.15F : d.maxEnergy();
         if (d.energy > cap) d.energy = cap;

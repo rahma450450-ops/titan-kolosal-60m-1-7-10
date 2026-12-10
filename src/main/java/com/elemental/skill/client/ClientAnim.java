@@ -3,12 +3,12 @@ package com.elemental.skill.client;
 import com.elemental.skill.data.Skills;
 import net.minecraft.client.Minecraft;
 
-import java.util.HashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.Map;
 
 /** Menyimpan pose jurus terakhir tiap entity (dikirim server lewat PacketAnim). */
 public class ClientAnim {
-    static final Map<Integer, long[]> map = new HashMap<Integer, long[]>();
+    static final Map<Integer, long[]> map = new ConcurrentHashMap<Integer, long[]>();
 
     public static void set(int id, int pose) {
         if (Minecraft.getMinecraft().theWorld == null) return;

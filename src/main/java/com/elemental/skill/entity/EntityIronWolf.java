@@ -87,8 +87,8 @@ public class EntityIronWolf extends EntityMob implements IBossDisplayData {
     public void onLivingUpdate() {
         super.onLivingUpdate();
         extinguish();
+        if (isGiant() && width < 3.0F) setSize(3.2F, 4.2F);
         if (worldObj.isRemote) return;
-        if (isGiant()) setSize(3.2F, 4.2F);
         EntityLivingBase t = getAttackTarget();
         if (t == null) return;
         if (--chargeCd <= 0 && getDistanceToEntity(t) > 5 && getDistanceToEntity(t) < 24) {

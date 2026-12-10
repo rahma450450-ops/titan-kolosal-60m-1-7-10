@@ -14,7 +14,7 @@ public class PacketSync implements IMessage {
     public PacketSync() {}
 
     public PacketSync(ElementData d) {
-        element = d.element; level = d.level; xp = d.xp; skill = d.skill; energy = d.energy; cooldown = d.cooldown;
+        element = d.element; level = d.level; xp = d.xp; skill = d.skill; energy = d.energy; cooldown = Math.max(d.cooldown, d.skill < d.cds.length ? d.cds[d.skill] : 0);
     }
 
     @Override

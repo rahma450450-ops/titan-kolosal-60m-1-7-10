@@ -59,6 +59,7 @@ public class Skills {
         int s = d.skill;
         if (d.level < e.reqLevel[s]) { msg(p, EnumChatFormatting.RED + "[SISTEM] " + e.skills[s] + " butuh Lv. " + e.reqLevel[s]); return; }
         if (d.cooldown > 0) return;
+        if (d.cds[s] > 0) { msg(p, EnumChatFormatting.GRAY + e.skills[s] + " masih cooldown " + (d.cds[s] / 20 + 1) + " detik."); return; }
         if (buffOf(p, "es_silence") > 0) { msg(p, EnumChatFormatting.DARK_PURPLE + "[SISTEM] Medan elektromagnetik mengacaukan aliran energimu!"); return; }
         boolean limit = e == Element.RENJI && s == 7;
         if (limit && !p.capabilities.isCreativeMode && p.getHealth() > p.getMaxHealth() * 0.35F) {
@@ -68,7 +69,8 @@ public class Skills {
         if (!p.capabilities.isCreativeMode && d.energy < cost) { msg(p, EnumChatFormatting.RED + "[SISTEM] Energi tidak cukup!"); return; }
         if (!use(p, e, s, d.level, null)) return;
         if (!p.capabilities.isCreativeMode) d.energy -= cost;
-        d.cooldown = e.cooldown[s];
+        d.cds[s] = e.cooldown[s];
+        d.cooldown = Math.min(e.cooldown[s], 8);
         d.addXp(1);
         d.sync();
         if (s >= 1) msg(p, EnumChatFormatting.GOLD + "" + EnumChatFormatting.BOLD + e.skills[s].toUpperCase() + "!!");

@@ -17,6 +17,7 @@ public class ElementData implements IExtendedEntityProperties {
     public static final String ID = "ElementalSkillData";
     public final EntityPlayer player;
     public int element = -1, level = 1, xp = 0, skill = 0, cooldown = 0, floatTicks = 0, noFall = 0;
+    public final int[] cds = new int[10];
     public float energy = 100;
 
     public ElementData(EntityPlayer p) { this.player = p; }
