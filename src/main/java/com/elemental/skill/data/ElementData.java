@@ -66,7 +66,7 @@ public class ElementData implements IExtendedEntityProperties {
     }
 
     public void sync() {
-        if (player instanceof EntityPlayerMP) {
+        if (player instanceof EntityPlayerMP && ((EntityPlayerMP) player).playerNetServerHandler != null) {
             ElementalSkill.net.sendTo(new PacketSync(this), (EntityPlayerMP) player);
         }
     }
