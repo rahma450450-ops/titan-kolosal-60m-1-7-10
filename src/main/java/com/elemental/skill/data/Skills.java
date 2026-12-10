@@ -456,9 +456,9 @@ public class Skills {
             }
             default: { // Gale Cutter: sabit angin raksasa
                 x.pose(P_SLASH);
-                Vec3 l = x.look();
+                Vec3 lg = x.look();
                 List<EntityLivingBase> hits = x.beam(28, 2.2, "cloud");
-                for (EntityLivingBase t : hits) { x.hit(t, x.dmg(18)); push(t, l.xCoord * 1.5, 0.5, l.zCoord * 1.5); t.getEntityData().setInteger("es_heavy", 0); }
+                for (EntityLivingBase t : hits) { x.hit(t, x.dmg(18)); push(t, lg.xCoord * 1.5, 0.5, lg.zCoord * 1.5); t.getEntityData().setInteger("es_heavy", 0); }
                 c.removePotionEffect(Potion.moveSlowdown.id);
                 x.sound("tornado");
                 return true;
