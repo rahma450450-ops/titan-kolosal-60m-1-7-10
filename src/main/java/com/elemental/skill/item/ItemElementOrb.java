@@ -19,7 +19,8 @@ import net.minecraft.world.World;
 import java.util.List;
 
 public class ItemElementOrb extends Item {
-    public static final String[] KEYS = {"api", "es", "angin", "petir", "gravitasi", "kabut", "logam"};
+    public static final String[] KEYS = keys();
+    static String[] keys() { String[] k = new String[Element.values().length]; for (int i = 0; i < k.length; i++) k[i] = Element.values()[i].nameId; return k; }
     @SideOnly(Side.CLIENT) private IIcon[] icons;
 
     public ItemElementOrb() {
@@ -45,7 +46,7 @@ public class ItemElementOrb extends Item {
                 d.addXp(d.xpNeeded() / 2 + 20);
                 Skills.msg(p, EnumChatFormatting.GOLD + "[SISTEM] " + EnumChatFormatting.YELLOW + "Energi Bola Elemental diserap! XP " + e.title + " bertambah.");
             } else if (d.el() != null && !p.isSneaking()) {
-                Skills.msg(p, EnumChatFormatting.RED + "[SISTEM] Kamu sudah punya elemen " + d.el().nameId + ". Tahan Shift + klik kanan untuk mengganti (level kembali ke 1).");
+                Skills.msg(p, EnumChatFormatting.RED + "[SISTEM] Kamu sudah punya elemen " + d.el().title + ". Tahan Shift + klik kanan untuk mengganti (level kembali ke 1).");
                 return s;
             } else {
                 d.setElement(e);
@@ -64,7 +65,7 @@ public class ItemElementOrb extends Item {
     public void addInformation(ItemStack s, EntityPlayer p, List l, boolean adv) {
         Element e = Element.get(s.getItemDamage());
         if (e != null) {
-            l.add(EnumChatFormatting.YELLOW + e.title);
+            l.add(EnumChatFormatting.YELLOW + e.title + EnumChatFormatting.GRAY + " (" + e.owner + ")");
             l.add(EnumChatFormatting.GRAY + "Jurus: " + e.skills.length);
         }
     }

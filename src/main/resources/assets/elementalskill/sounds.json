@@ -1,20 +1,26 @@
 {
- "wind": {
+ "absorb": {
   "category": "player",
   "sounds": [
-   "wind"
+   "absorb"
   ]
  },
- "levelup": {
+ "awaken": {
   "category": "player",
   "sounds": [
-   "levelup"
+   "awaken"
   ]
  },
- "fireup": {
+ "chain": {
   "category": "player",
   "sounds": [
-   "fireup"
+   "chain"
+  ]
+ },
+ "clang": {
+  "category": "player",
+  "sounds": [
+   "clang"
   ]
  },
  "crab": {
@@ -29,34 +35,10 @@
    "domain"
   ]
  },
- "soulless": {
-  "category": "hostile",
-  "sounds": [
-   "soulless"
-  ]
- },
- "summon": {
+ "dragon": {
   "category": "player",
   "sounds": [
-   "summon"
-  ]
- },
- "chain": {
-  "category": "player",
-  "sounds": [
-   "chain"
-  ]
- },
- "tornado": {
-  "category": "player",
-  "sounds": [
-   "tornado"
-  ]
- },
- "awaken": {
-  "category": "player",
-  "sounds": [
-   "awaken"
+   "dragon"
   ]
  },
  "fire": {
@@ -65,58 +47,10 @@
    "fire"
   ]
  },
- "splat": {
+ "fireup": {
   "category": "player",
   "sounds": [
-   "splat"
-  ]
- },
- "port": {
-  "category": "hostile",
-  "sounds": [
-   "port"
-  ]
- },
- "dragon": {
-  "category": "player",
-  "sounds": [
-   "dragon"
-  ]
- },
- "gravity": {
-  "category": "player",
-  "sounds": [
-   "gravity"
-  ]
- },
- "punch": {
-  "category": "player",
-  "sounds": [
-   "punch"
-  ]
- },
- "mist": {
-  "category": "player",
-  "sounds": [
-   "mist"
-  ]
- },
- "jet": {
-  "category": "player",
-  "sounds": [
-   "jet"
-  ]
- },
- "imp": {
-  "category": "hostile",
-  "sounds": [
-   "imp"
-  ]
- },
- "icecrack": {
-  "category": "player",
-  "sounds": [
-   "icecrack"
+   "fireup"
   ]
  },
  "freeze": {
@@ -125,16 +59,10 @@
    "freeze"
   ]
  },
- "slash": {
+ "gravity": {
   "category": "player",
   "sounds": [
-   "slash"
-  ]
- },
- "zap": {
-  "category": "player",
-  "sounds": [
-   "zap"
+   "gravity"
   ]
  },
  "ice": {
@@ -143,16 +71,94 @@
    "ice"
   ]
  },
- "absorb": {
+ "icecrack": {
   "category": "player",
   "sounds": [
-   "absorb"
+   "icecrack"
   ]
  },
- "clang": {
+ "imp": {
+  "category": "hostile",
+  "sounds": [
+   "imp"
+  ]
+ },
+ "jet": {
   "category": "player",
   "sounds": [
-   "clang"
+   "jet"
+  ]
+ },
+ "levelup": {
+  "category": "player",
+  "sounds": [
+   "levelup"
+  ]
+ },
+ "mantis": {
+  "category": "hostile",
+  "sounds": [
+   "mantis"
+  ]
+ },
+ "mist": {
+  "category": "player",
+  "sounds": [
+   "mist"
+  ]
+ },
+ "punch": {
+  "category": "player",
+  "sounds": [
+   "punch"
+  ]
+ },
+ "slash": {
+  "category": "player",
+  "sounds": [
+   "slash"
+  ]
+ },
+ "sonic": {
+  "category": "player",
+  "sounds": [
+   "sonic"
+  ]
+ },
+ "soulless": {
+  "category": "hostile",
+  "sounds": [
+   "soulless"
+  ]
+ },
+ "splat": {
+  "category": "player",
+  "sounds": [
+   "splat"
+  ]
+ },
+ "summon": {
+  "category": "player",
+  "sounds": [
+   "summon"
+  ]
+ },
+ "tornado": {
+  "category": "player",
+  "sounds": [
+   "tornado"
+  ]
+ },
+ "wind": {
+  "category": "player",
+  "sounds": [
+   "wind"
+  ]
+ },
+ "zap": {
+  "category": "player",
+  "sounds": [
+   "zap"
   ]
  },
  "records.tema_tarung": {
@@ -180,6 +186,12 @@
     "name": "records/tanpa_jiwa",
     "stream": true
    }
+  ]
+ },
+ "juggernaut": {
+  "category": "hostile",
+  "sounds": [
+   "juggernaut"
   ]
  }
 }

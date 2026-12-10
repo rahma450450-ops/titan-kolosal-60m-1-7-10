@@ -26,7 +26,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp build/libs/ElementalSkill-1.7.10-1.0.0.jar ElementalSkill-1.7.10.jar
+          cp "$(ls build/libs/*.jar | grep -v -e sources -e dev | head -1)" ElementalSkill-1.7.10.jar
           ls -la ElementalSkill-1.7.10.jar
           git tag -f elemental-skill
           git push -f origin elemental-skill

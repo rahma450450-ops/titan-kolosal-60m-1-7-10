@@ -3,6 +3,7 @@ package com.elemental.skill.entity;
 import com.elemental.skill.ESConfig;
 import com.elemental.skill.ElementalSkill;
 import com.elemental.skill.data.ElementData;
+import com.elemental.skill.data.Skills;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.SharedMonsterAttributes;
@@ -19,7 +20,7 @@ import net.minecraft.world.WorldServer;
 
 /** Makhluk Tanpa Jiwa: sosok tinggi berjubah putih, dagu panjang, mata hampa. */
 public class EntitySoulless extends EntityMob implements IBossDisplayData {
-    private int tpCd = 80, grabCd = 60, ambient = 0;
+    private int tpCd = 80, grabCd = 60, ambient = 0, grabTicks = 0;
 
     public EntitySoulless(World w) {
         super(w);
@@ -58,21 +59,40 @@ public class EntitySoulless extends EntityMob implements IBossDisplayData {
             playSound(ElementalSkill.MODID + ":soulless", 1.5F, 1.4F);
             if (t instanceof EntityPlayer && ESConfig.bossMessages) ((EntityPlayer) t).addChatMessage(new ChatComponentText("§4§o...di belakangmu."));
         }
-        if (--grabCd <= 0 && getDistanceToEntity(t) < 3.5) {
-            grabCd = 120;
-            t.addPotionEffect(new PotionEffect(Potion.moveSlowdown.id, 80, 5));
+        if (grabTicks > 0) {
+            grabTicks--;
+            Skills.anim(this, Skills.P_GRAB, 0xD02A2A);
+            float yaw = rotationYaw * (float) Math.PI / 180F;
+            t.setPositionAndUpdate(posX - Math.sin(yaw) * 0.9, posY + 0.6, posZ + Math.cos(yaw) * 0.9);
+            t.motionX = t.motionY = t.motionZ = 0;
+            Skills.buff(t, "es_silence", 10);
+            if (grabTicks == 0) {
+                // Pisau Jiwa
+                t.hurtResistantTime = 0;
+                t.attackEntityFrom(DamageSource.causeMobDamage(this).setDamageBypassesArmor(), 18);
+                heal(25);
+                ws.func_147487_a("reddust", t.posX, t.posY + 1, t.posZ, 40, 0.4, 0.4, 0.4, 0);
+                playSound(ElementalSkill.MODID + ":splat", 1.5F, 0.8F);
+                grabCd = 160;
+            }
+            return;
+        }
+        if (--grabCd <= 0 && getDistanceToEntity(t) < 3.0) {
+            grabTicks = 40;
+            t.addPotionEffect(new PotionEffect(Potion.moveSlowdown.id, 60, 9));
             t.addPotionEffect(new PotionEffect(Potion.blindness.id, 60, 0));
-            t.addPotionEffect(new PotionEffect(Potion.wither.id, 60, 1));
-            t.attackEntityFrom(DamageSource.causeMobDamage(this), 8);
-            heal(15);
+            t.addPotionEffect(new PotionEffect(Potion.weakness.id, 60, 4));
             if (t instanceof EntityPlayer) {
                 ElementData d = ElementData.get((EntityPlayer) t);
-                d.energy = Math.max(0, d.energy - 40);
+                d.energy = 0;
                 d.sync();
-                ((EntityPlayer) t).addChatMessage(new ChatComponentText("§c[SISTEM] Energi elemenmu dihisap!"));
+                ((EntityPlayer) t).addChatMessage(new ChatComponentText("\u00a7c[SISTEM] Lehermu dicengkeram! Seluruh tenaga elemenmu mati!"));
             }
-            playSound(ElementalSkill.MODID + ":splat", 1.5F, 0.8F);
+            playSound(ElementalSkill.MODID + ":soulless", 1.5F, 0.6F);
         }
+        // tak terdeteksi dari jauh
+        if (getDistanceToEntity(t) > 10) addPotionEffect(new PotionEffect(Potion.invisibility.id, 25, 0));
+        else removePotionEffect(Potion.invisibility.id);
     }
 
     @Override

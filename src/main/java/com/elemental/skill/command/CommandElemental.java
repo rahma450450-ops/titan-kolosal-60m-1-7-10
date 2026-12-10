@@ -17,7 +17,7 @@ public class CommandElemental extends CommandBase {
     public String getCommandName() { return "elemental"; }
 
     @Override
-    public String getCommandUsage(ICommandSender s) { return "/elemental <set api|es|angin|petir|gravitasi|kabut|logam> | <level N> | <reset> | <info> | <kit>"; }
+    public String getCommandUsage(ICommandSender s) { return "/elemental <set api|es|angin|logam|tanah|petir|gravitasi|bayangan_kinetik|api_biru|kabut|bayangan|sonik> | <level N> | <reset> | <info> | <kit>"; }
 
     @Override
     public int getRequiredPermissionLevel() { return 2; }
@@ -44,6 +44,8 @@ public class CommandElemental extends CommandBase {
         } else if (c.equals("kit")) {
             p.inventory.addItemStackToInventory(new ItemStack(ElementalSkill.gauntlet));
             p.inventory.addItemStackToInventory(new ItemStack(ElementalSkill.crabArm));
+            p.inventory.addItemStackToInventory(new ItemStack(ElementalSkill.qabuSword));
+            p.inventory.addItemStackToInventory(new ItemStack(ElementalSkill.kunai, 16));
         } else {
             Element e = d.el();
             p.addChatMessage(new ChatComponentText("§6[SISTEM] Elemen: " + (e == null ? "-" : e.title) + " | Lv. " + d.level + " | XP " + d.xp + "/" + d.xpNeeded() + " | Energi " + (int) d.energy + "/" + (int) d.maxEnergy()));
@@ -55,7 +57,7 @@ public class CommandElemental extends CommandBase {
     @SuppressWarnings("rawtypes")
     public List addTabCompletionOptions(ICommandSender s, String[] a) {
         if (a.length == 1) return getListOfStringsMatchingLastWord(a, "set", "level", "reset", "info", "kit");
-        if (a.length == 2 && a[0].equalsIgnoreCase("set")) return getListOfStringsMatchingLastWord(a, "api", "es", "angin", "petir", "gravitasi", "kabut", "logam");
+        if (a.length == 2 && a[0].equalsIgnoreCase("set")) String[] n = new String[Element.values().length]; for (int i = 0; i < n.length; i++) n[i] = Element.values()[i].nameId; return getListOfStringsMatchingLastWord(a, n);
         return null;
     }
 }

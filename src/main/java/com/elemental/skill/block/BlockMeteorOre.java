@@ -26,7 +26,7 @@ public class BlockMeteorOre extends Block {
     public ArrayList<ItemStack> getDrops(World w, int x, int y, int z, int meta, int fortune) {
         ArrayList<ItemStack> out = new ArrayList<ItemStack>();
         Random r = w.rand;
-        out.add(new ItemStack(ElementalSkill.orb, 1, r.nextInt(7)));
+        out.add(new ItemStack(ElementalSkill.orb, 1, r.nextInt(com.elemental.skill.Element.values().length)));
         if (r.nextInt(3) == 0) out.add(new ItemStack(ElementalSkill.beastCore, 1, 0));
         return out;
     }

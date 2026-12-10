@@ -13,6 +13,11 @@ import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
+import net.minecraftforge.client.event.RenderLivingEvent;
+import net.minecraftforge.client.event.RenderPlayerEvent;
+import net.minecraft.client.entity.AbstractClientPlayer;
+import net.minecraft.client.renderer.entity.RenderPlayer;
+import com.elemental.skill.ESConfig;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
 
@@ -20,6 +25,25 @@ public class ClientEvents {
     public static final KeyBinding KEY_CAST = new KeyBinding("key.es_cast", Keyboard.KEY_R, "key.categories.elementalskill");
     public static final KeyBinding KEY_CYCLE = new KeyBinding("key.es_cycle", Keyboard.KEY_G, "key.categories.elementalskill");
     public static PacketSync pending;
+    private static float playerPt = 0;
+    private static boolean inside = false;
+
+    @SubscribeEvent
+    public void playerPre(RenderPlayerEvent.Pre e) { playerPt = e.partialRenderTick; }
+
+    /** Pemain dirender dengan rig R15 (bisa dimatikan di config). */
+    @SubscribeEvent
+    public void livingPre(RenderLivingEvent.Pre e) {
+        if (!ESConfig.r15Player || inside || !(e.entity instanceof AbstractClientPlayer) || !(e.renderer instanceof RenderPlayer)) return;
+        if (ClientProxy.playerRender == null) return;
+        e.setCanceled(true);
+        inside = true;
+        try {
+            ClientProxy.playerRender.doRender(e.entity, e.x, e.y, e.z, e.entity.rotationYaw, playerPt);
+        } finally {
+            inside = false;
+        }
+    }
 
     @SubscribeEvent
     public void tick(TickEvent.ClientTickEvent e) {
