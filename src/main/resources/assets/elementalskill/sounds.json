@@ -1,0 +1,185 @@
+{
+ "wind": {
+  "category": "player",
+  "sounds": [
+   "wind"
+  ]
+ },
+ "levelup": {
+  "category": "player",
+  "sounds": [
+   "levelup"
+  ]
+ },
+ "fireup": {
+  "category": "player",
+  "sounds": [
+   "fireup"
+  ]
+ },
+ "crab": {
+  "category": "player",
+  "sounds": [
+   "crab"
+  ]
+ },
+ "domain": {
+  "category": "player",
+  "sounds": [
+   "domain"
+  ]
+ },
+ "soulless": {
+  "category": "hostile",
+  "sounds": [
+   "soulless"
+  ]
+ },
+ "summon": {
+  "category": "player",
+  "sounds": [
+   "summon"
+  ]
+ },
+ "chain": {
+  "category": "player",
+  "sounds": [
+   "chain"
+  ]
+ },
+ "tornado": {
+  "category": "player",
+  "sounds": [
+   "tornado"
+  ]
+ },
+ "awaken": {
+  "category": "player",
+  "sounds": [
+   "awaken"
+  ]
+ },
+ "fire": {
+  "category": "player",
+  "sounds": [
+   "fire"
+  ]
+ },
+ "splat": {
+  "category": "player",
+  "sounds": [
+   "splat"
+  ]
+ },
+ "port": {
+  "category": "hostile",
+  "sounds": [
+   "port"
+  ]
+ },
+ "dragon": {
+  "category": "player",
+  "sounds": [
+   "dragon"
+  ]
+ },
+ "gravity": {
+  "category": "player",
+  "sounds": [
+   "gravity"
+  ]
+ },
+ "punch": {
+  "category": "player",
+  "sounds": [
+   "punch"
+  ]
+ },
+ "mist": {
+  "category": "player",
+  "sounds": [
+   "mist"
+  ]
+ },
+ "jet": {
+  "category": "player",
+  "sounds": [
+   "jet"
+  ]
+ },
+ "imp": {
+  "category": "hostile",
+  "sounds": [
+   "imp"
+  ]
+ },
+ "icecrack": {
+  "category": "player",
+  "sounds": [
+   "icecrack"
+  ]
+ },
+ "freeze": {
+  "category": "player",
+  "sounds": [
+   "freeze"
+  ]
+ },
+ "slash": {
+  "category": "player",
+  "sounds": [
+   "slash"
+  ]
+ },
+ "zap": {
+  "category": "player",
+  "sounds": [
+   "zap"
+  ]
+ },
+ "ice": {
+  "category": "player",
+  "sounds": [
+   "ice"
+  ]
+ },
+ "absorb": {
+  "category": "player",
+  "sounds": [
+   "absorb"
+  ]
+ },
+ "clang": {
+  "category": "player",
+  "sounds": [
+   "clang"
+  ]
+ },
+ "records.tema_tarung": {
+  "category": "record",
+  "sounds": [
+   {
+    "name": "records/tema_tarung",
+    "stream": true
+   }
+  ]
+ },
+ "records.ordo_kurotsuki": {
+  "category": "record",
+  "sounds": [
+   {
+    "name": "records/ordo_kurotsuki",
+    "stream": true
+   }
+  ]
+ },
+ "records.tanpa_jiwa": {
+  "category": "record",
+  "sounds": [
+   {
+    "name": "records/tanpa_jiwa",
+    "stream": true
+   }
+  ]
+ }
+}
