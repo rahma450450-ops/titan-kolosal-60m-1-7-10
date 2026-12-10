@@ -57,7 +57,7 @@ public class CommandElemental extends CommandBase {
     @SuppressWarnings("rawtypes")
     public List addTabCompletionOptions(ICommandSender s, String[] a) {
         if (a.length == 1) return getListOfStringsMatchingLastWord(a, "set", "level", "reset", "info", "kit");
-        if (a.length == 2 && a[0].equalsIgnoreCase("set")) String[] n = new String[Element.values().length]; for (int i = 0; i < n.length; i++) n[i] = Element.values()[i].nameId; return getListOfStringsMatchingLastWord(a, n);
+        if (a.length == 2 && a[0].equalsIgnoreCase("set")) { String[] n = new String[Element.values().length]; for (int i = 0; i < n.length; i++) n[i] = Element.values()[i].nameId; return getListOfStringsMatchingLastWord(a, n); }
         return null;
     }
 }
